@@ -254,12 +254,12 @@
   }
   const exempt = (g, p) => p.id === g.guard || has(p, 'weapon');
   function endConfess(g) {
-    const v = P(g, g.victim), safe = exempt(g, v), armed = has(v, 'weapon');
+    const v = P(g, g.victim), safe = exempt(g, v), armed = has(v, 'weapon') && v.id !== g.guard;
     alive(g).forEach(p => { if (g.picks[p.id] >= 0) { log(g, `${p.name} اختار يكشف ورقة.`); reveal(g, p, g.picks[p.id]); } });
     if (won(g)) return;
     log(g, `الخونة اختاروا يغتالون ${v.name}.`, 'night');
     if (v.alive) {
-      const hid = g.picks[v.id] >= 0 || v.traitor || v.char === 'lucky' && v.luck; fx(g, { t: 'raid', k: safe ? 'many' : hid ? 'none' : 'one', how: armed ? 'weapon' : safe ? 'shield' : '', to: v.id }); // مشهد القرية: طلقة، تبادل، أو ولا شي
+      const hid = g.picks[v.id] >= 0 || v.traitor || v.char === 'lucky' && v.luck; fx(g, { t: 'raid', k: safe && !armed ? 'many' : safe || hid ? 'none' : 'one', v: rnd(5), how: armed ? 'weapon' : safe ? 'shield' : !hid ? '' : g.picks[v.id] < 0 && !v.traitor ? 'lucky' : 'card', to: v.id }); // طلقة = انقتل، تبادل نار = الشايب، غيرها = نجا بنفسه
       if (safe) log(g, armed ? `${v.name} كان معه سلاح ونجا.` : `الدرع حمى ${v.name}.`, 'shield');
       else if (g.picks[v.id] >= 0) log(g, `${v.name} حصّن نفسه بالكشف ونجا.`, 'shield');
       else if (v.char === 'lucky' && v.luck) { v.luck = false; log(g, `${v.name} محظوظ، نجا هالمرة.`, 'shield'); }

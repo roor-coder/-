@@ -29,11 +29,12 @@ function who(b) {
 
 // كم ياخذ عرض الحدث عند اللاعبين. السيرفر ينتظره عشان وقت الدور ما يضيع في الأنيميشن
 const SLOW = ['rob', 'camel', 'arson'], RED = ['acc', 'evi', 'wit'];
-const showTime = e => e.t === 'play' ? RED.includes(e.k) ? 1500 : SLOW.includes(e.k) ? 5000 : 3600 : { draw: 600, black: 3400, flip: 4600, raid: 6000, exec: 6000, swap: 3500 }[e.t] || 0;
+const showTime = e => e.t === 'play' ? RED.includes(e.k) ? 1500 : SLOW.includes(e.k) ? 5000 : 3600 : { draw: 600, black: 3400, flip: 4600, raid: 9000, swap: 3500 }[e.t] || 0;
 function pace(r) {
-  const g = r.room.s.g; if (!g) { r.seen = 0; r.hold = 0; return; }
+  const g = r.room.s.g; if (!g) { r.seen = 0; r.hold = 0; r.dead = 0; return; }
   const fx = g.fx || [], last = fx.length ? fx[fx.length - 1].i : 0; if (last < r.seen) r.seen = 0;
-  const ms = Math.min(14000, fx.filter(e => e.i > r.seen).reduce((n, e) => n + showTime(e), 0)); r.seen = last; if (!ms) return;
+  const dead = g.players.filter(p => !p.alive).length, died = Math.max(0, dead - (r.dead || 0)); r.dead = dead; // مشهد القتل
+  const ms = Math.min(22000, fx.filter(e => e.i > r.seen).reduce((n, e) => n + showTime(e), died ? 5000 + died * 3000 : 0)); r.seen = last; if (!ms) return;
   const now = Date.now(), add = Math.max(0, now + ms - Math.max(now, r.hold)); r.hold = Math.max(r.hold, now + ms); g.since += add; g.until += add; for (const k in g.botAt) g.botAt[k] += add;
 }
 function push(r) {

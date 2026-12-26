@@ -335,7 +335,7 @@ button.tc:hover,button.tc:focus-visible{transform:translateY(-12px) rotate(-2deg
     <div id="board"><div id="T"></div><div id="L"></div><div id="C"></div><div id="R"></div><div id="B"></div></div><div id="names"></div>
     <div id="dock"><div id="say" aria-live="polite"></div><div id="look" hidden></div><div id="hand"></div></div>
   </div>
-  <aside id="side"><div id="feed"></div><form id="chat"><input id="msg" maxlength="160" autocomplete="off" aria-label="اكتب رسالة"><button class="main">أرسل</button></form></aside>
+  <aside id="side"><button id="chatX" aria-label="اقفل السوالف">اقفل السوالف ✕</button><div id="feed"></div><form id="chat"><input id="msg" maxlength="160" autocomplete="off" aria-label="اكتب رسالة"><button class="main">أرسل</button></form></aside>
 </section>
 <div id="eyes"><div id="eyeP"></div><div id="eyeIn"><span class="clk"></span><div id="eyeT"></div><div id="eyeK"></div><button id="eyeGo"></button><div id="eyeC"><div id="eyeM"></div><form id="eyeF"><input id="eyeI" maxlength="160" autocomplete="off" aria-label="همس للخونة" placeholder="همس بينكم بس"><button>أرسل</button></form></div></div><div class="lid top"></div><div class="lid bot"></div><div id="eyeN" aria-live="polite"></div></div>
 <div id="court" hidden><span class="clk"></span><div id="ctT"></div><div id="ctC"></div><div id="ctB"></div></div>
@@ -387,7 +387,7 @@ dialog button{background:var(--ink);justify-self:start}
   <h3>ترتيب أوراق المحاكمة</h3>
   <p>في دورك بس، تقدر تسحب أي ورقة من أوراق محاكمتك وتغير مكانها. ما تنحسب عليك حركة. الكل يشوف أي ورقة تحركت، بس ما يعرفون وش هي.</p>
   <h3>متى يموت اللاعب</h3>
-  <ul><li>انكشفت له ورقة "خائن".</li><li>انكشفت كل أوراق محاكمته.</li><li>اغتالوه الخونة بالليل. بعد ما الكل يقرر، تشوفون القرية من بعيد: طلقة وحدة يعني انقتل، وتبادل إطلاق نار يعني نجا.</li><li>مات اللي مربوط معه بورقة ارتباط.</li></ul>
+  <ul><li>انكشفت له ورقة "خائن".</li><li>انكشفت كل أوراق محاكمته.</li><li>اغتالوه الخونة بالليل. بعد ما الكل يقرر، تشوفون القرية من بعيد: طلقة وحدة يعني انقتل، وتبادل إطلاق نار يعني الشايب حماه. إذا ما سمعت ولا طلقة يعني نجا بنفسه: كشف ورقة، أو معه سلاح، أو محظوظ.</li><li>مات اللي مربوط معه بورقة ارتباط.</li></ul>
   <p>الميت له آخر ثلاث كلمات، وبعدها يسكت لين تخلص اللعبة.</p>
   <h3>الفجر</h3>
   <p>أول خطوة. الكل يغمّض، وبعدها الخونة يفتحون عيونهم ويتعرفون على بعض ويحطون القطة السوداء قدام أي لاعب، حتى قدام واحد منهم. بالنهار ما فيه أي علامة تذكرك مين معك، فاحفظهم.</p>
@@ -573,10 +573,11 @@ function seat(p, form) {
   if (!mine) return `<div class="${cls.join(' ')}" data-p="${p.id}"><div class="lay"><div class="trs">${p.trials.map((t, i) => trial(t, i, p)).join('')}</div>${p.alive ? fronts(p) : ''}</div></div>`;
   return `<div class="${cls.join(' ')}" data-p="${p.id}">${cls.includes('now') ? '<span class="clk"></span>' : ''}<button class="who" data-seat="${p.id}" aria-label="${esc(p.name)}، ${ar(p.points)} اتهامات من ${ar(p.need)}، في يده ${ar(p.hand)}"><span class="in"><span class="pic">${Art.portrait(p.char)}</span><b>${esc(p.name)}</b></span>${p.points ? `<span class="pt ${p.need - p.points <= 2 ? 'hot' : ''}">${ar(p.points)} من ${ar(p.need)}</span>` : ''}${p.alive && !mine && p.hand ? `<span class="hd" title="في يده ${ar(p.hand)} ورق">${Art.deck}<em>${ar(p.hand)}</em></span>` : ''}</button><div class="lay"><div class="trs">${looking() ? lookSlots() : p.trials.map((t, i) => trial(t, i, p)).join('')}</div>${p.alive ? fronts(p) : ''}</div>${tag ? `<span class="tag ${p.traitor ? 'bad' : ''}">${tag}</span>` : ''}</div>`;
 }
+const tiedMe = p => p.id !== V.me && me().alive && [me(), p].every(q => q.front.some(c => c.k === 'link'));
 const plateEl = id => document.querySelector(`.np[data-p="${id}"]`);
 function plate(p) { // لوحة اسم اللاعب فوق مجسمه: تنضغط وينحط عليها ورق
   const g = G(), w = want(), by = Object.entries(g.votes || {}).filter(([a, b]) => b === p.id && a !== V.me).map(([a]) => esc(pl(a).name)), now = !w.seat && p.id === g.turn && p.alive && !['dawn', 'end', 'night'].includes(g.phase);
-  const tag = [!p.alive && 'ميت', sel && sel.to === p.id && 'تاخذ منه', p.traitor && 'خائن', by.length && `اختاره ${by.join('، ')}`, ['consp', 'confess'].includes(g.phase) && g.wait.includes(p.id) && 'يفكر…', !p.on && 'غير متصل'].filter(Boolean).join('، ');
+  const tag = [!p.alive && 'ميت', p.alive && tiedMe(p) && 'مربوط معك', sel && sel.to === p.id && 'تاخذ منه', p.traitor && 'خائن', by.length && `اختاره ${by.join('، ')}`, ['consp', 'confess'].includes(g.phase) && g.wait.includes(p.id) && 'يفكر…', !p.on && 'غير متصل'].filter(Boolean).join('، ');
   return `<button class="np ${p.alive ? '' : 'dead'} ${now || sel && sel.to === p.id ? 'now' : w.seat ? (okSeat(p, w.seat) ? 'can' : 'no') : ''}" data-p="${p.id}" data-seat="${p.id}" aria-label="${esc(p.name)}، ${ar(p.points)} اتهامات من ${ar(p.need)}، في يده ${ar(p.hand)}"><span class="nm"><b>${esc(p.name)}</b>${p.points ? `<span class="pts ${p.need - p.points <= 2 ? 'hot' : ''}" title="اتهامات">${ar(p.points)} من ${ar(p.need)}</span>` : ''}${p.alive && p.hand ? `<em title="في يده ${ar(p.hand)} ورق">${ar(p.hand)}</em>` : ''}${now ? '<span class="clk"></span>' : ''}</span>${tag ? `<span class="tg ${p.traitor ? 'bad' : ''}">${tag}</span>` : ''}</button>`;
 }
 let pickAt = null, pickKey = '';
@@ -598,7 +599,7 @@ function court(force) { // force: نفتحها لمشهد الكشف حتى لو
   }
   const p = pl(id), mine = id === V.me, take = g.phase === 'consp' && !force, my = g.my && !force, who = g.ask ? esc(pl(g.ask.by).name) : '';
   $('court').className = (take ? 'take ' : '') + (my ? 'my' : '') + (D3 ? '' : ' flat');
-  put($('ctT'), take ? `<h2>اسحب ورقة من ${esc(p.name)}</h2><p>هو اللي على يسارك. اضغط على الورقة أو اسحبها بيدك.</p>` : `<h2>${!(g.ask && g.ask.then === 'consp') ? `المحاكمة على ${mine ? 'راسك' : esc(p.name)}` : `القطة السوداء على ${mine ? 'راسك' : esc(p.name)}`}</h2><p>${my ? g.ask && g.ask.then === 'consp' ? 'أنت سحبت المؤامرة، فاختر الورقة اللي تنكشف.' : 'اختر الورقة اللي تنكشف.' : force ? '' : g.ask && g.ask.then === 'consp' ? `${who} سحب المؤامرة، فهو اللي يختار الورقة اللي تنكشف…` : g.ask ? `${who} حط التهمة السابعة، فهو اللي يختار الورقة…` : ''}</p>`);
+  put($('ctT'), take ? `<h2>اسحب ورقة من ${esc(p.name)}</h2><p>هو اللي على يسارك. اضغط على الورقة أو اسحبها بيدك.</p>` : `<h2>${!(g.ask && g.ask.then === 'consp') ? `المحاكمة على ${mine ? 'راسك' : esc(p.name)}` : `القطة السوداء على ${mine ? 'راسك' : esc(p.name)}`}</h2><p>${my ? g.ask && g.ask.then === 'consp' ? 'أنت سحبت المؤامرة، فاختر الورقة اللي تنكشف.' : 'اختر الورقة اللي تنكشف.' + (tiedMe(p) ? left3(p) === 1 ? ' <b class="warn">هذي آخر ورقة له وأنتم مربوطين: بتموتون مع بعض.</b>' : ' <b class="warn">أنتم مربوطين: إذا طلعت خائن تموتون مع بعض.</b>' : '') : force ? '' : g.ask && g.ask.then === 'consp' ? `${who} سحب المؤامرة، فهو اللي يختار الورقة اللي تنكشف…` : g.ask ? `${who} حط التهمة السابعة، فهو اللي يختار الورقة…` : ''}</p>`);
   put($('ctC'), p.trials.map((t, i) => D3 ? my && !t.up ? `<button class="tc" data-choose="${i}" aria-label="ورقة محاكمة ${ar(i + 1)}"></button>` : '' : t.up ? verdict(t.role, 'big up') : my ? `<button class="tc pc bk ${pickAt === i ? 'on' : ''}" data-choose="${i}" aria-label="ورقة محاكمة ${ar(i + 1)}">${Art.back}</button>` : `<span class="pc bk">${Art.back}</span>`).join(''));
   put($('ctB'), take ? '' : `<span class="hp">${'<i></i>'.repeat(left3(p))}</span>${my ? `<button class="sure" data-pick="${pickAt}" ${pickAt === null ? 'disabled' : ''}>${pickAt === null ? 'ارفع ورقة' : 'اكشفها'}</button>` : ''}`);
   if (D3) { const els = []; $('ctC').querySelectorAll('.tc').forEach(e => (els[+e.dataset.choose] = e)); Scene.cards({ key: `row${id}${g.phase}${g.turn}${left3(p)}`, mode: 'row', who: id, cards: p.trials.map(t => ({ up: t.up, role: t.up ? t.role : null })), my: my ? 1 : 0, sel: my ? pickAt : null, me: me().char, els }); }
@@ -826,33 +827,52 @@ async function cine(run) { // مشهد كامل الشاشة: عنوان، وت�
   off = true; clearTimeout(arm); removeEventListener('pointerdown', quit); late.forEach(clearTimeout); el.remove(); Scene.gun(null); Scene.village(null); Scene.exec(null); document.body.classList.remove('aim'); if (net === n0) Scene.mood({ focus: null }); document.body.classList.remove('cine');
 }
 const flash = el => { const f = document.createElement('b'); f.className = 'bang'; el.append(f); setTimeout(() => f.remove(), 500); };
-const shoot = (by, L) => cine(async c => { // اللي حط الاتهام الأخير يقتل المتهم، والمربوط معه يوقف جنبه
+const shoot = (by, L, tied) => cine(async c => { // tied: القاتل نفسه مربوط مع اللي قتله، فيموت معه
+  // اللي حط الاتهام الأخير يقتل المتهم، والمربوط معه يوقف جنبه
   const sMe = by.id === V.me, iMe = L.findIndex(p => p.id === V.me), two = L.length > 1, names = L.map(p => p.id === V.me ? 'أنت' : p.name).join(' و'), crowd = V.g.players.filter(p => p.alive && p.id !== by.id && p.id !== V.me && !L.some(q => q.id === p.id)).map(p => p.char);
   const fire = i => { Scene.execFire(i); bang(1.15); flash(c.el); setTimeout(() => snd(.32, 100, 1.9), 660); }, start = o => { Scene.exec({ by: by.char, vs: L.map(p => p.char), crowd, me: iMe, ...o }); c.veil('open'); snd(2, 230, .22); };
   if (sMe) { // أنت القاتل: صوّب بالماوس واضغط
     start({ view: 'mine' }); c.hold(); document.body.classList.add('aim'); c.at(300, cock); c.cap(two ? `${names} مربوطين مع بعض. صوّب وأطلق` : `صوّب على ${names} وأطلق`, 'soft'); await wait(calm ? 200 : 950);
     for (let i = 0; i < L.length; i++) { Scene.execAim(i); await Promise.race([wait(8000), new Promise(r => addEventListener('pointerdown', r, { once: true }))]); if (c.gone()) break; fire(i); c.cap(''); if (i < L.length - 1) { await wait(calm ? 200 : 900); cock(); Scene.execAim(i + 1); c.cap(`باقي ${L[i + 1].name}`, 'soft'); await wait(calm ? 100 : 450); } }
-    document.body.classList.remove('aim'); if (c.gone()) return; c.at(800, () => c.cap(two ? `قتلت ${names}` : `قتلت ${L[0].name}`)); c.at(700, c.free); c.at(2700, () => c.veil('on')); return c.done(3100);
+    document.body.classList.remove('aim'); if (c.gone()) return; c.at(800, () => c.cap(two ? `قتلت ${names}` : `قتلت ${L[0].name}`)); c.at(700, c.free);
+    if (tied) { c.at(2300, () => { Scene.execTie(); c.cap(`بس أنت مربوط مع ${L[0].name}…`, 'soft'); }); for (const t of [2500, 3100, 3600, 4000]) c.at(t, () => snd(.18, 60, 1.6)); c.at(4400, () => { Scene.execFall(); c.cap(''); snd(.5, 90, 1.8); }); c.at(5300, () => c.veil('red')); c.at(5500, () => c.cap(`مات ${L[0].name}، ومتّ معه`)); return c.done(8000); }
+    c.at(2700, () => c.veil('on')); return c.done(3100);
   }
   if (iMe >= 0) { // أنت المتهم، أو مربوط معه
     const o = [...L.keys()].filter(i => i !== iMe).concat(iMe); start({ view: 'me', aim: o[0] }); c.cap(two ? `أنت مربوط مع ${L[o[0]].name}… تموتون مع بعض` : `${by.name} رفع البندقية عليك`, 'soft'); c.at(1500, cock);
     let t = 3000; if (two) { c.at(t, () => { fire(o[0]); c.cap(''); }); c.at(t + 900, () => { Scene.execAim(iMe); cock(); c.cap('جا دورك', 'soft'); }); t += 2300; }
-    c.at(t, () => { fire(iMe); c.cap(''); }); c.at(t + 950, () => c.veil('red')); c.at(t + 1300, () => c.cap(`قتلك ${by.name}`)); return c.done(t + 3100);
+    c.at(t, () => { fire(iMe); c.cap(''); }); c.at(t + 950, () => c.veil('red')); c.at(t + 1300, () => c.cap(`قتلك ${by.name}`)); if (tied) { c.at(t + 2900, () => { c.cap(`وأنتم مربوطين… مات ${by.name} معك`); snd(.5, 90, 1.6); }); return c.done(t + 5400); } return c.done(t + 3100);
   }
   // تتفرج: من بين الجمهور، بعدها وجه القاتل، بعدها من ورا كتفه
   start({ view: 'wide', raise: 900 }); c.cap(two ? `${names} مربوطين مع بعض… يموتون مع بعض` : `${by.name} رفع البندقية على ${names}`, 'soft'); c.at(1700, cock); c.at(2700, () => { Scene.execView('close'); c.cap(''); }); c.at(3900, () => Scene.execView('over'));
   let t = 4800; c.at(t, () => fire(0)); if (two) { c.at(t + 850, () => { Scene.execAim(1); cock(); }); t += 1700; c.at(t, () => fire(1)); }
-  c.at(t + 1250, () => { Scene.execView('wide'); c.cap(`${by.name} قتل ${names}`); }); c.at(t + 3500, () => c.veil('on')); return c.done(t + 3900);
+  c.at(t + 1250, () => { Scene.execView('wide'); c.cap(`${by.name} قتل ${names}`); });
+  if (tied) { c.at(t + 2900, () => { Scene.execTie(); c.cap(`بس ${by.name} مربوط معه…`, 'soft'); }); for (const x of [3100, 3700, 4200]) c.at(t + x, () => snd(.18, 60, 1.6)); c.at(t + 4600, () => { Scene.execFall(); c.cap(''); setTimeout(() => snd(.32, 100, 1.9), 660); }); c.at(t + 5700, () => c.cap(`مات ${by.name} مع ${L[0].name}`)); c.at(t + 7900, () => c.veil('on')); return c.done(t + 8300); }
+  c.at(t + 3500, () => c.veil('on')); return c.done(t + 3900);
 });
-const collapse = p => cine(async c => { // مات بدون قاتل: مربوط مع غيره، أو كشف نفسه
-  const mine = p.id === V.me; Scene.look(p.id, mine); Scene.gun({ shooter: null, victim: null, fall: mine ? 'me' : p.id }); for (const t of [200, 700, 1300]) c.at(t, () => snd(.18, 60, 1.5)); c.at(1800, () => { Scene.fire(); snd(.5, 90, 1.4); if (mine) c.veil('on'); }); c.at(2300, () => c.cap(mine ? 'متّ' : `مات ${p.name}`)); return c.done(4000);
+const collapse = (p, mate) => cine(async c => { // مات بدون قاتل: مربوط مع غيره، أو كشف نفسه
+  const mine = p.id === V.me; Scene.look(p.id, mine); Scene.gun({ shooter: null, victim: null, fall: mine ? 'me' : p.id }); for (const t of [200, 700, 1300]) c.at(t, () => snd(.18, 60, 1.5)); c.at(1800, () => { Scene.fire(); snd(.5, 90, 1.4); if (mine) c.veil('on'); }); c.at(2300, () => c.cap(mate ? mine ? `كنت مربوط مع ${mate.name}، ومتّ معه` : `${p.name} كان مربوط ${mate.id === V.me ? 'معك' : `مع ${mate.name}`}، ومات معه` : mine ? 'متّ' : `مات ${p.name}`)); return c.done(mate ? 4900 : 4000);
 });
 const raid = (e, p, mates = []) => cine(async c => { // بعد ما الكل قرر: القرية من بعيد، والصوت يقول لك وش صار
   const mine = p.id === V.me, one = e.k === 'one', many = e.k === 'many', S = w => () => { Scene.vshot(w); bang(w === 'out' ? .8 : .65, true); };
-  Scene.village({ k: e.k }); c.veil('open'); snd(2.6, 260, .35); bark(900);
+  Scene.village({ k: e.k, how: e.how, who: p.char, out: e.how === 'lucky' ? 1 : 0 }); c.veil('open'); snd(2.6, 260, .35); bark(900);
   if (one) { c.at(2700, S('out')); c.at(3500, () => bark()); c.at(4300, () => c.cap((mine ? 'طلقة وحدة… وكانت لك' : `طلقة وحدة… انقتل ${p.name}`) + (mates.length ? `، ومات معه ${mates.map(q => q.id === V.me ? 'أنت' : q.name).join(' و')} المربوط فيه` : ''))); c.at(6500, () => c.veil('on')); return c.done(6900); }
-  if (many) { [[2500, 'out'], [3050, 'in'], [3330, 'out'], [3900, 'roof'], [4120, 'in'], [4300, 'out'], [5000, 'in']].forEach(([t, w]) => c.at(t, S(w))); c.at(5700, () => c.cap(e.how === 'weapon' ? (mine ? 'رديت عليهم بسلاحك ونجيت' : `${p.name} رد عليهم بسلاحه ونجا`) : mine ? 'تبادل إطلاق نار… الشايب حماك' : `تبادل إطلاق نار… الشايب حمى ${p.name}`, 'ok')); c.at(8000, () => c.veil('on')); return c.done(8400); }
-  c.at(2500, () => { snd(.12, 240, 1.2); setTimeout(() => snd(.12, 230, 1.2), 260); setTimeout(() => snd(.14, 220, 1.3), 520); }); c.at(3500, () => bark()); c.at(4000, () => c.cap(mine ? 'دقوا بابك وما لقوك' : `دقوا باب ${p.name} وما لقوه`, 'ok')); c.at(5900, () => c.veil('on')); return c.done(6300);
+  if (many) { [[2500, 'out'], [3050, 'in'], [3330, 'out'], [3900, 'roof'], [4120, 'in'], [4300, 'out'], [5000, 'in']].forEach(([t, w]) => c.at(t, S(w))); c.at(5700, () => c.cap(mine ? 'تبادل إطلاق نار… الشايب حماك' : `تبادل إطلاق نار… الشايب حمى ${p.name}`, 'ok')); c.at(8000, () => c.veil('on')); return c.done(8400); }
+  const knock = (t, v = 1) => c.at(t, () => [0, 260, 520].forEach(d => setTimeout(() => snd(.13, 235, v), d))), act = (t, k) => c.at(t, () => Scene.vact(k)), flee = (t, ms) => c.at(t, () => { Scene.vleave(ms); if (ms) for (let i = 0; i < 6; i++) setTimeout(() => snd(.05, 300, .5), i * 130); });
+  const say1 = (t, x) => c.at(t, () => c.cap(x, 'soft')), end = (t, x) => { c.at(t, () => c.cap(x, 'ok')); c.at(t + 2100, () => c.veil('on')); return c.done(t + 2500); }, N = p.name, open1 = mine ? 'كشفت ورقة…' : `${N} كشف ورقة…`;
+  if (e.how === 'weapon') { // يطلع لهم بخنجره، بدون ولا طلقة
+    knock(2300, 1.4); say1(2600, mine ? 'دقوا بابك وأنت معك سلاح…' : `دقوا باب ${N} ومعه سلاح…`); act(3500, 'blade'); c.at(3500, () => { snd(.35, 5200, .5); snd(.3, 150, 1.6); }); c.at(4250, () => snd(.12, 4200, .6)); flee(4400, 950); c.at(4500, () => snd(.12, 4600, .6)); return end(5400, mine ? 'طلعت لهم بخنجرك وانحاشوا' : `${N} طلع لهم بخنجره وانحاشوا`);
+  }
+  if (e.how === 'card') { // كشف ورقة وحصّن نفسه: خمس نهايات
+    say1(1500, open1);
+    const Q = [() => { c.at(2500, () => { Scene.vbar(0); snd(.2, 150, 2.2); }); c.at(3000, () => { Scene.vbar(1); snd(.2, 130, 2.4); }); knock(3900, 1.6); knock(4800, 2.2); c.at(5000, () => bark()); flee(5700); return end(5800, mine ? 'قفلت بابك وما قدروا يدخلون' : `قفل بابه وما قدروا يدخلون عليه`); },
+      () => { knock(2400, 1.4); c.at(3100, () => { Scene.vact('dark'); snd(.05, 1800, .4); }); act(3300, 'roof'); for (let i = 0; i < 8; i++) c.at(3400 + i * 200, () => snd(.05, 260, .7)); c.at(5900, () => snd(.25, 90, 1.6)); flee(6500); return end(6000, mine ? 'طلعت للسطح ونطيت منه' : 'طلع للسطح ونط منه'); },
+      () => { knock(2400, 1.4); act(3200, 'dog'); c.at(3200, () => bark()); c.at(3900, () => bark()); flee(3900, 1000); c.at(4600, () => bark()); return end(5000, mine ? 'كلبك هجم عليهم وانحاشوا' : 'كلبه هجم عليهم وانحاشوا'); },
+      () => { knock(2400, 2); act(3000, 'wake'); for (let i = 0; i < 6; i++) c.at(3000 + i * 260, () => snd(.06, 1500 + i * 120, .5)); c.at(3700, () => bark()); flee(4700, 1000); return end(5500, 'صحوا الجيران وانحاشوا الخونة'); },
+      () => { knock(2400, 1.4); act(1200, 'well'); c.at(3300, () => snd(.4, 200, .8)); c.at(3600, () => c.cap('دوروا بالبيت وما لقوا أحد…', 'soft')); flee(4600); act(6000, 'peek'); c.at(6000, () => snd(.12, 700, .5)); return end(6300, mine ? 'كنت منخش بالبير' : 'كان منخش بالبير'); }];
+    return (Q[e.v] || Q[0])();
+  }
+  knock(2500, 1.3); c.at(3500, () => bark()); flee(4000); act(4700, 'home'); return end(4600, mine ? 'محظوظ… ما كنت بالبيت' : `${N} محظوظ… ما كان بالبيت`);
 });
 function bubble(st, text) {
   const r = box(st), el = document.createElement('div'); el.className = 'bub'; el.textContent = text; $('fx').append(el);
@@ -1050,15 +1070,17 @@ function intro() { // بداية كل مباراة: وش دورك ووش هدف�
   if (!$('ask').open) $('ask').showModal();
 }
 addEventListener('resize', () => { if (V && V.g) table(); });
-$('chatBtn').onclick = () => { const o = $('side').classList.toggle('open'); $('chatBtn').textContent = o ? 'ارجع للطاولة' : 'السوالف'; unread = 0; $('feed').scrollTop = 1e6; };
-let unread = 0;
+let unread = 0; const wide = () => innerWidth > 1000, chatOn = () => wide() ? !document.body.classList.contains('nochat') : $('side').classList.contains('open');
+function chatName() { $('chatBtn').textContent = chatOn() ? wide() ? 'اقفل السوالف' : 'ارجع للطاولة' : unread ? `السوالف (${ar(unread)})` : 'السوالف'; $('chatBtn').setAttribute('aria-expanded', chatOn()); $('chatBtn').classList.toggle('new', !chatOn() && unread > 0); }
+function chatSet() { const o = !chatOn(); if (wide()) { document.body.classList.toggle('nochat', !o); mem.set('nochat', o ? null : 1); } else $('side').classList.toggle('open', o); if (o) unread = 0; chatName(); if (V && V.g) table(); if (o) $('feed').scrollTop = 1e6; }
+$('chatBtn').onclick = $('chatX').onclick = chatSet; if (mem.get('nochat')) document.body.classList.add('nochat'); addEventListener('resize', () => chatName());
 let seenL = 0, seenC = 0, items = [], feedKey = '';
 function feed() {
   const g = G(), f = $('feed'), key = V.code + g.players.map(p => p.char).join();
-  if (key !== feedKey) { feedKey = key; seenL = seenC = unread = 0; f.textContent = ''; }
+  if (key !== feedKey) { feedKey = key; seenL = seenC = unread = 0; f.textContent = ''; chatName(); }
   const low = f.scrollHeight - f.scrollTop - f.clientHeight < 60; let add = '';
   for (const l of g.log) if (l.i > seenL) { seenL = l.i; add += `<p class="l ${l.k}">${esc(l.t)}</p>`; }
-  for (const c of V.chat) if (c.i > seenC) { seenC = c.i; if (c.ch === 'tra' && me().alive && g.phase !== 'end') continue; if (c.by !== V.me && !$('side').classList.contains('open')) $('chatBtn').textContent = `السوالف (${ar(++unread)})`; add += `<p class="c ${c.ch}"><b>${esc(c.name)}${c.ch === 'last' ? ' (آخر كلماته)' : ''}:</b> ${esc(c.text)}</p>`; }
+  for (const c of V.chat) if (c.i > seenC) { seenC = c.i; if (c.ch === 'tra' && me().alive && g.phase !== 'end') continue; if (c.by !== V.me && !chatOn()) { unread++; chatName(); } add += `<p class="c ${c.ch}"><b>${esc(c.name)}${c.ch === 'last' ? ' (آخر كلماته)' : ''}:</b> ${esc(c.text)}</p>`; }
   if (add) { f.insertAdjacentHTML('beforeend', add); while (f.children.length > 200) f.firstChild.remove(); if (low) f.scrollTop = f.scrollHeight; }
 }
 let busy = false, next = null;
@@ -1080,9 +1102,10 @@ async function render(v) {
         const who = id => now.g.players.find(p => p.id === id), hit = evs.find(e => e.t === 'raid'), tied = id => (V.g.players.find(p => p.id === id) || { front: [] }).front.some(c => c.k === 'link'), killer = id => { const f = flips.find(e => e.to === id && e.by && e.by !== id) || evs.find(e => e.t === 'exec' && e.to === id); return f && f.by; }, mates = (id, by) => tied(id) ? died.filter(x => x !== id && x !== by && tied(x) && !killer(x)) : [], done = new Set();
         if (hit && net === n0 && net) { const m = hit.k === 'one' ? mates(hit.to) : []; if (hit.k === 'one') [hit.to, ...m].forEach(x => done.add(x)); await raid(hit, who(hit.to), m.map(who)); }
         const self = flips.filter(e => !e.by); if (self.length) await stage('انكشفت ورقة', self.map(e => [TBACK, verdict(e.role, 'big'), nm(e.to) + (e.by && e.by !== e.to ? `<small>اختارها ${nm(e.by)}</small>` : '')]));
-        for (const id of died) if (net === n0 && net) {
-          if (done.has(id)) continue; const by = killer(id) || died.filter(x => x !== id && killer(x) && tied(x) && tied(id)).map(x => killer(x) === id ? null : 'later')[0];
-          if (by === 'later') continue; const L = by ? [id, ...mates(id, by)] : [id]; L.forEach(x => done.add(x)); if (by) await shoot(who(by), L.map(who)); else await collapse(who(id)); Scene.ok && L.forEach(Scene.gone);
+        const first = id => flips.some(f => f.to === id) || !!killer(id), order = [...died].sort((a, b) => first(b) - first(a)); // السبب أول، وبعده المربوط
+        for (const id of order) if (net === n0 && net) {
+          if (done.has(id)) continue; const by = killer(id), L = by ? [id, ...mates(id, by)] : [id], pull = !!by && died.includes(by) && !killer(by) && tied(by) && tied(id); L.forEach(x => done.add(x));
+          if (by) { await shoot(who(by), L.map(who), pull); if (pull) { done.add(by); L.push(by); } } else { const m = tied(id) && !first(id) && died.find(x => x !== id && tied(x)); await collapse(who(id), m ? who(m) : null); } Scene.ok && L.forEach(Scene.gone);
         }
         if (net !== n0 || !net) continue; // طلع من اللعبة وقت العرض
       }
@@ -1151,7 +1174,7 @@ function devDraw() {
    <p>اللي تحت يصير على اللاعب الأول:</p>
    <div class="g t"><button data-dev="role" data-v="inn">خله مسالم</button><button data-dev="role" data-v="tra">خله خائن</button><button data-dev="role" data-v="eld">خله الشايب</button></div>
    <div class="g"><button data-dev="acc">ناقصه تهمة وحدة</button><button data-dev="kill">موّته</button><button data-dev="turn">خل الدور عليه</button><button data-dev="be">العب مكانه</button></div>
-   <label>ورقة ليده<select id="devK">${Object.keys(CARDS).filter(k => CARDS[k].c !== 'black').map(k => `<option value="${k}">${CARDS[k].n}</option>`).join('')}</select></label><div class="g"><button data-dev="card">أعطها الأول</button><button data-dev="use">الأول يلعبها على الثاني</button></div>`);
+   <label>ورقة ليده<select id="devK">${Object.keys(CARDS).filter(k => CARDS[k].c !== 'black').map(k => `<option value="${k}">${CARDS[k].n}</option>`).join('')}</select></label><div class="g"><button data-dev="card">أعطها الأول</button><button data-dev="use">الأول يلعبها على الثاني</button></div><label>مشهد الاغتيال على الأول<select id="devR"><option value="one-">انقتل</option><option value="many-shield">الشايب حماه</option><option value="none-weapon">طلع بخنجره</option><option value="none-card-0">كشف: قفل بابه</option><option value="none-card-1">كشف: نط من السطح</option><option value="none-card-2">كشف: كلبه هجم</option><option value="none-card-3">كشف: صحوا الجيران</option><option value="none-card-4">كشف: انخش بالبير</option><option value="none-lucky">محظوظ ما كان بالبيت</option></select></label><button data-dev="raid">شغّل المشهد</button>`);
   $('devWho').value = was; if (!$('devWho').value) $('devWho').value = V.me; $('devWho2').value = was2; $('devK').value = wasK;
 }
 function devClick(b) {
@@ -1159,6 +1182,7 @@ function devClick(b) {
   if (d.flag) { dev[d.flag] = !dev[d.flag]; if (d.flag === 'auto') devDo({ t: 'auto', on: dev.auto }); else if (d.flag === 'peek') net.draw(); return devDraw(); }
   if (d.dev === 'hide') { dev.open = false; return devDraw(); }
   if (d.dev === 'off') { if (dev.auto) devDo({ t: 'auto', on: false }); Object.assign(dev, { on: false, open: false, peek: false, stop: false, fast: false, auto: false }); net.draw(); return devDraw(); }
+  if (d.dev === 'raid') { const [k, how, vv] = $('devR').value.split('-'), p = pl($('devWho').value); if (document.body.classList.contains('cine') || busy) toast('انتظر الحركة تخلص'); else { busy = true; raid({ k, how, v: +vv || 0 }, p).finally(() => { busy = false; if (next) render(next); }); } return; }
   const to = $('devWho').value; if (d.dev === 'slay' || d.dev === 'link') return devDo({ t: d.dev, by: to, to: $('devWho2').value });
   if (d.dev === 'use') return devDo({ t: 'use', by: to, to: $('devWho2').value, k: $('devK').value });
   devDo({ t: d.dev, to: ['skip', 'night', 'consp'].includes(d.dev) ? undefined : to, role: d.v, k: $('devK').value });
