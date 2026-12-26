@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الليل الطويل</title>
+<meta name="claude:search" content="الليل الطويل: لعبة أدوار مخفية ومحاكمات بالعربي (Arabic hidden-role card game, social deduction, mafia or werewolf style). اللاعب يسحب ويلعب أوراق اتهام ودليل وقطة سوداء، والخونة يغتالون بالليل. تُلعب ضد بوتات أو أونلاين بغرف. ورقها ينسحب باليد على طاولة خشب ثلاثية الأبعاد على الكمبيوتر بشكل ألعاب PS1 القديمة: غرفة طين مظلمة، شموع، أوراقك تحفظها وتحطها مقلوبة، اللاعبين مجسمات جالسين حول الطاولة، والمتهم ينقتل ببندقية، وبالليل تسمع الطلقات من القرية.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@500;700&family=Rakkas&family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b1116;--deep:#1d0a0e;--field:#431a22;--line:#7a3a3f;--sand:#ecd9b0;--paper:#f3e6c8;--ink:#1d0c10;--text:#f6e9d0;--soft:#d7b99a;--red:#c43b30;--blue:#2f6f8a;--green:#4c7a47;--teal:#5cc4b5;--gold:#e2ad45}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.55 Tajawal,Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rakkas,Tajawal,serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--field);color:var(--text);font-weight:700;cursor:pointer}
+button.main{background:var(--teal);color:var(--ink)}
+button.line{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:44px;width:100%;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--deep)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+svg{display:block;width:100%;height:100%}
+.sadu{height:18px;background:#8e2f3b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='18'%3E%3Cpath d='M0 0h48v3H0zM0 15h48v3H0z' fill='%231d0c10'/%3E%3Cpath d='M0 15l12-11 12 11z' fill='%23ecd9b0'/%3E%3Cpath d='M7 15l5-5 5 5z' fill='%238e2f3b'/%3E%3Cpath d='M36 3l9 6-9 6-9-6z' fill='%2349948a'/%3E%3Cpath d='M36 6l4 3-4 3-4-3z' fill='%23ecd9b0'/%3E%3C/svg%3E") repeat-x center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= البداية ================= -->
+<style>
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.err{color:#ffb4a2;font-weight:700}
+.err:empty{display:none}
+</style>
+<section id="home">
+  <div class="sky" id="sky"></div>
+  <header><h1>الليل الطويل</h1><p id="rawi" aria-live="off"></p></header>
+  <nav id="mcards" aria-label="القائمة الرئيسية">
+    <button class="mc" id="resume" data-f="resume" hidden><b>كمّل لعبتك</b></button>
+    <button class="mc" data-m="play" data-f="play"><b>ابدأ اللعب</b></button>
+    <button class="mc" data-m="on" data-f="online"><b>أونلاين</b></button>
+    <button class="mc" data-rules="folkTab" data-f="folk"><b>الشخصيات</b></button>
+    <button class="mc" data-rules="law" data-f="rules"><b>القوانين</b></button>
+  </nav>
+  <div id="sheet" hidden>
+    <div class="sadu"></div>
+    <div class="in">
+      <div class="top"><h2 id="shT"></h2><button id="back">رجوع</button></div>
+      <label for="name">اسمك<input id="name" maxlength="16" autocomplete="nickname" placeholder="مثلاً: خالد"></label>
+      <div id="pPlay">
+        <fieldset><legend>كم لاعب على الطاولة؟</legend><select id="count" hidden><option value="4">٤</option><option value="5">٥</option><option value="6" selected>٦</option><option value="7">٧</option><option value="8">٨</option><option value="9">٩</option><option value="10">١٠</option><option value="11">١١</option><option value="12">١٢</option></select><div class="chips" role="group" data-for="count"></div></fieldset>
+        <fieldset><legend>وقت الدور</legend><select id="sSecs" hidden><option value="30">٣٠ ث</option><option value="45">٤٥ ث</option><option value="60" selected>دقيقة</option><option value="90">٩٠ ث</option><option value="120">دقيقتين</option><option value="0">بلا وقت</option></select><div class="chips" role="group" data-for="sSecs"></div></fieldset>
+        <div class="tick"><label><input type="checkbox" id="sHand">ابدأ بثلاث أوراق في يدك</label><label><input type="checkbox" id="sOne">ورقة وحدة بس في كل دور</label><label><input type="checkbox" id="sHard">الوضع الأصعب: خائن زيادة</label></div>
+        <button id="solo" class="main">اجلس على الطاولة</button>
+      </div>
+      <div id="pOn">
+        <div id="onBox" hidden><button class="main" id="create">افتح غرفة جديدة</button><div class="row"><input id="code" maxlength="5" placeholder="كود الغرفة" aria-label="كود الغرفة" autocapitalize="characters" autocomplete="off" dir="ltr" style="flex:1.4"><button id="join">ادخل</button></div></div>
+        <p id="offBox" hidden>الغرف تشتغل من نسخة السيرفر. من هالصفحة تقدر تلعب ضد البوتات بنفس القوانين ونفس المشاهد.</p>
+      </div>
+    </div>
+  </div>
+  <p class="err" id="homeErr" role="alert"></p>
+  <button id="mute2"></button>
+</section>
+
+<!-- ================= الغرفة ================= -->
+<style>
+#lobby{width:min(760px,100% - 32px);margin:0 auto;padding:28px 0 40px;display:grid;gap:18px}
+#lobby .code{background:var(--paper);color:var(--ink);border-radius:12px;overflow:hidden;text-align:center}
+#lobby .code b{display:block;font:800 clamp(44px,12vw,76px)/1.2 Tajawal,sans-serif;letter-spacing:.12em;direction:ltr;padding:12px 0 0 .12em}
+#lobby .code .row{padding:6px 16px 16px;justify-content:center}
+#lobby .code button{flex:none;background:var(--ink)}
+#who{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+#who li{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:8px;padding:6px 14px;min-height:52px}
+#who li span{flex:1;font-weight:700}
+#who li small{color:var(--soft);font-size:14px}
+#who li button{padding:4px 10px;background:none;color:var(--soft)}
+#opts{display:grid;gap:6px}
+#opts label{display:flex;gap:12px;align-items:center;min-height:44px}
+#opts input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--teal);flex:none}
+</style>
+<section id="lobby" hidden>
+  <div class="code"><div class="sadu"></div><b id="lcode"></b><div class="row"><button id="copy">انسخ رابط الدعوة</button></div></div>
+  <h2 id="lcount" style="font-size:30px"></h2>
+  <ul id="who"></ul>
+  <div id="opts"><label for="oSecs" style="font-weight:700">وقت الدور<select id="oSecs" style="width:auto;min-height:44px"><option value="30">٣٠ ثانية</option><option value="45">٤٥ ثانية</option><option value="60" selected>دقيقة</option><option value="90">دقيقة ونص</option><option value="120">دقيقتين</option><option value="0">بدون وقت</option></select></label><label><input type="checkbox" id="oOne">ورقة وحدة بس في كل دور (الكتيب يسمح بأكثر)</label><label><input type="checkbox" id="oHand">كل لاعب يبدأ بثلاث أوراق في يده</label><label><input type="checkbox" id="oHard">الوضع الأصعب: خائن زيادة، والمؤامرة توزع الأوراق عشوائي</label></div>
+  <p class="err" id="lobErr" role="alert"></p>
+  <div class="row"><button class="main" id="start">ابدأ اللعبة</button><button id="addBot">زِد بوت</button><button class="line" data-rules>القوانين</button><button class="line" data-leave>اطلع</button></div>
+  <p id="lwait"></p>
+</section>
+
+<!-- ================= الطاولة ================= -->
+<style>
+/* ---------- الورقة: كل المقاسات بالنسبة لعرضها (١٠em) ---------- */
+.pc{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;width:10em;height:14em;padding:.7em .5em .5em;border-radius:.8em;background:linear-gradient(155deg,#fffaf0,#f1e2c0);color:var(--ink);--c:var(--red);box-shadow:inset 0 0 0 .1em #fff,inset 0 0 0 .5em var(--c),0 .1em 0 #b99f6d,.1em .35em .7em #0008;overflow:hidden;text-align:center}
+.pc::after{content:"";position:absolute;inset:.75em;border:.08em solid var(--c);border-radius:.4em;opacity:.5;pointer-events:none}
+.pc.blue{--c:#2f6f8a}.pc.green{--c:#4c7a47}
+.pc.black{--c:#e2ad45;background:#241038;color:#f3e6c8}
+.pc>svg{width:7.4em;height:100%}
+.pc b,.pc u,.pc small{display:none}
+.pc.big{padding:1.15em .9em 1em;grid-template-rows:auto minmax(0,1fr) auto}
+.pc.big>svg{width:5.4em}
+.pc.big b{display:block;font:400 1.75em/1.15 Rakkas,Tajawal,serif;color:var(--c);filter:brightness(.8)}
+.pc.black.big b{filter:none}
+.pc.big small{display:grid;place-items:center;font:700 max(13px,1.05em)/1.15 Tajawal,sans-serif;min-height:2.3em}
+.pc.big u{display:grid;place-items:center;position:absolute;top:.35em;right:.35em;width:1.55em;height:1.55em;border-radius:50%;background:var(--c);color:#fff;font:800 1.5em/1 Tajawal,sans-serif;text-decoration:none;z-index:1}
+.pc.bk{padding:0;border:.4em solid #f6ead0;background:#f6ead0;box-shadow:0 .1em 0 #b99f6d,.1em .35em .7em #0008}
+.pc.bk::after{display:none}
+.pc.bk>svg{width:100%;height:100%}
+.pc.tri{--c:#7d5a33}
+.pc.tra{--c:#c43b30;background:linear-gradient(155deg,#f8c5b4,#e88e7b)}
+.pc.eld{--c:#b27c1c;background:linear-gradient(155deg,#fbe6ad,#ecc56a)}
+.pc.tri.big{grid-template-rows:minmax(0,1fr) auto}.pc.tri.big>svg{width:7em}
+.pc.tri.big b{color:var(--ink);filter:none}
+
+/* ---------- الطاولة ---------- */
+#game{--k:1;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto 1fr;background:var(--deep)}
+#game h2,#game h3{font-family:Rakkas,Tajawal,serif;font-weight:400;line-height:1.2}
+#bar{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:2px;padding:2px 14px;position:relative;z-index:6}
+#bar h2{white-space:nowrap;font-size:26px;flex:1;color:var(--paper)}
+#bar button{padding:6px 12px;background:none}
+#bar button:hover{background:var(--field)}
+#chatBtn{display:none}
+#time{position:absolute;inset:auto 0 0;height:4px;background:var(--teal);transform-origin:right}
+#time.low{background:var(--red)}
+#table{grid-column:1;grid-row:2;display:flex;flex-direction:column;position:relative;overflow:hidden;border:10px solid #4c2417;border-radius:18px;box-shadow:inset 0 0 0 2px #1a0a07,inset 0 0 60px #000a;background:radial-gradient(ellipse 75% 65% at 50% 40%,#35776d,#1d5150 48%,#0f3036)}
+#table::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h3v3H0zM3 3h3v3H3z' fill='%23000' opacity='.13'/%3E%3C/svg%3E")}
+#table::after{content:"";position:absolute;inset:5px;border:2px solid #e2ad4566;border-radius:9px;pointer-events:none}
+#board{flex:1;position:relative;display:grid;grid-template:auto minmax(0,1fr) auto/auto minmax(0,1fr) auto;grid-template-areas:"t t t" "l c r" "b b b";direction:ltr;gap:14px;padding:22px 16px 6px}
+.dark #table{background:radial-gradient(ellipse 60% 55% at 50% 40%,#2b3a63,#161d3c 50%,#0a0d20)}
+#T{grid-area:t;display:flex;justify-content:space-evenly;align-items:flex-start;gap:12px}
+#L,#R{display:flex;flex-direction:column;justify-content:space-evenly;gap:14px}
+#L{grid-area:l}#R{grid-area:r}
+#C{grid-area:c;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;direction:rtl;position:relative}
+#B{grid-area:b;display:flex;justify-content:center;padding-bottom:9px}
+
+/* مكان اللاعب: شخصيته، وجنبها أوراق محاكمته، وتحتها الورق الملعوب عليه */
+.seat{direction:rtl;position:relative;width:var(--mw);display:flex;gap:calc(9px*var(--k));padding:calc(8px*var(--k));border-radius:14px;background:#0003;outline:1.5px dashed #ecd9b033;outline-offset:-1px;cursor:pointer;transition:background .2s}
+.who{position:relative;flex:none;width:calc(82px*var(--k));height:calc(116px*var(--k));min-height:0;padding:3px;border-radius:9px;background:#fbf4e4;color:var(--ink);box-shadow:inset 0 0 0 1px #0004,0 1px 0 #b99f6d,2px 5px 9px #0009;transition:transform .2s}
+.who .in{display:flex;flex-direction:column;height:100%;border-radius:6px;overflow:hidden;background:#fbf4e4}
+.who .pic{flex:1;min-height:0;display:block;overflow:hidden}
+.who b{display:block;font-size:15px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:2px solid var(--red)}
+.pt{position:absolute;z-index:3;top:-14px;right:-9px;padding:0 8px;border-radius:20px;background:var(--red);color:#fff;font-weight:800;font-size:14px;line-height:23px;white-space:nowrap;border:2px solid #ffd9c9;box-shadow:0 2px 5px #0009}
+.pt.hot{background:#8f130b;border-color:#ffb43e;color:#ffe2a8}
+.hd{position:absolute;z-index:2;left:-6px;top:22%;width:24px;height:34px;border-radius:4px;overflow:hidden;box-shadow:-3px 1px 0 #cdb98e,-4px 1px 0 #241038,1px 3px 5px #0009}
+.hd svg{position:absolute;inset:0}
+.hd em{position:absolute;inset:0;display:grid;place-items:center;background:#24103899;color:#fff;font:800 17px/1 Tajawal,sans-serif}
+.lay{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:calc(6px*var(--k))}
+.trs,.frs{display:flex;padding-inline-end:4px}
+/* الخانة تنضغط والورقة ما تنضغط، فالورق يركب على بعضه مثل الواقع */
+.slot{flex:0 1 auto;width:calc(var(--w) + 4px);min-width:0}
+.slot:last-child{flex-shrink:0;width:var(--w)}
+.slot .pc{font-size:calc(var(--w)/10)}
+.trs{--w:calc(34px*var(--k))}
+.frs{--w:calc(43px*var(--k));min-height:calc(var(--w)*1.4)}
+.frs .slot:nth-child(odd) .pc{transform:rotate(-2.5deg)}.frs .slot:nth-child(even) .pc{transform:rotate(2deg) translateY(1px)}
+.pc.up{filter:brightness(.72)}
+.tag{position:absolute;z-index:4;bottom:-7px;right:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--paper);color:var(--ink);font-size:13px;font-weight:800;line-height:20px;padding:0 9px;border-radius:5px;box-shadow:0 2px 4px #0008}
+.tag.bad{background:var(--red);color:#fff}
+.seat.now{background:#e2ad4538;outline:2px solid var(--gold)}
+.seat.now .who{box-shadow:0 0 0 3px var(--gold),0 0 26px #ffcf6a}
+.seat.can{background:#5cc4b52e;outline:2px solid var(--teal)}
+.seat.can .who{box-shadow:0 0 0 3px var(--teal),0 0 22px #5cc4b5}
+.seat.can:hover .who,.seat.over .who{transform:translateY(-5px) scale(1.05)}
+.seat.over{background:#5cc4b577;outline:3px solid #b8fff4}
+.seat.chosen{background:#c43b3055;outline:3px solid var(--red)}
+.seat.no{opacity:.4}
+.seat.mov .trs .slot{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .18s}
+.seat.mov .trs .slot:hover .pc{transform:translateY(-6px)}
+.seat.mov .trs .pc{transition:transform .15s}
+.slot.held{visibility:hidden}
+.bub{position:absolute;transform:translate(-50%,-100%);background:var(--paper);color:var(--ink);font-weight:800;font-size:14px;line-height:1.3;padding:5px 12px;border-radius:8px;box-shadow:0 4px 12px #000a;white-space:nowrap}
+.seat.dead .who,.seat.dead .lay{filter:grayscale(1) brightness(.6)}
+.seat.dead .who{transform:rotate(-7deg)}
+.seat.mine .tag{bottom:-13px}
+.seat.mine{width:auto;max-width:100%;gap:16px;padding:8px 14px}
+.seat.mine .lay{flex-direction:row;align-items:center;gap:20px}
+.seat.mine .trs{--w:calc(62px*var(--k));flex:none}
+.seat.mine .frs{--w:calc(62px*var(--k))}
+.seat.mine .frs:empty{display:none}
+.seat.mine .trs .pc b{display:block;font:800 13px/1.2 Tajawal,sans-serif;color:var(--ink)}
+.seat.mine .trs .pc{padding-bottom:.9em}
+
+.piles{display:flex;gap:26px;--w:calc(80px*var(--k))}
+.pile{color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 3px #000;background:none;padding:0;min-height:0;line-height:1.3}
+.pile .face{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.4);margin-bottom:11px;border-radius:7px}
+.pile .face .pc{font-size:calc(var(--w)/10)}
+.pile .face.none{border:2px dashed #ecd9b088}
+#burnp .pc{position:absolute;inset:0;transform:rotate(5deg)}
+#burnp .pc.u1{transform:rotate(-9deg)}#burnp .pc.u2{transform:rotate(14deg)}
+.pile.go .face .pc{animation:lift 1.1s infinite alternate ease-in-out}
+.pile.go .face{box-shadow:0 0 0 4px var(--teal),0 0 34px #5cc4b5}
+@keyframes lift{to{transform:translateY(-6px)}}
+#C .news{color:#f6e9d0;font-weight:700;font-size:15px;line-height:1.4;max-width:330px;text-shadow:0 1px 3px #000}
+button.tc{border:0;cursor:pointer;transition:transform .16s}
+button.tc:hover,button.tc:focus-visible{transform:translateY(-12px) rotate(-2deg)}
+
+/* ---------- يدك ---------- */
+#dock{position:relative;z-index:5}
+#say{display:flex;align-items:center;justify-content:center;gap:6px 18px;margin:4px auto 0;padding:4px 20px;width:fit-content;max-width:calc(100% - 24px);min-height:52px;border-radius:12px;background:#12060a99}
+#say:has(+#hand[hidden]){margin-bottom:14px}
+#say h3{font-size:22px;color:var(--paper)}
+#say p{font-size:15px;line-height:1.35;color:#ecd9b0}
+#say.hot{box-shadow:0 0 0 2px var(--gold)}
+#say.hot h3{color:var(--gold)}
+#say button{flex:none;background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #8d6517}
+#say button:active{transform:translateY(2px);box-shadow:0 1px 0 #8d6517}
+#hand{--e:10.8px;position:relative;height:calc(var(--e)*11.6);margin-top:14px;direction:rtl}
+.card{position:absolute;left:50%;top:10px;width:calc(var(--e)*10);height:calc(var(--e)*14);min-height:0;margin-left:calc(var(--e)*-5);padding:0;background:none;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;transform:translate(var(--x),var(--y)) rotate(var(--r));transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+.card .pc{font-size:var(--e)}
+#hand.ok .card{cursor:grab}
+#hand:not(.ok) .pc{filter:brightness(.78)}
+.card:hover,.card:focus-visible{z-index:60!important;transform:translate(var(--x),calc(var(--e)*-3.4)) scale(1.1)}
+.card.on{z-index:59!important;transform:translate(var(--x),calc(var(--e)*-3)) scale(1.06)}
+.card.on .pc{box-shadow:inset 0 0 0 .5em var(--c),0 0 0 4px var(--teal),0 10px 24px #000a}
+.card.held{visibility:hidden}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#fx>*{position:absolute}
+.ghost{left:0;top:0;cursor:grabbing;filter:drop-shadow(0 18px 16px #0009)}
+/* لحظة الكشف */
+.stage{inset:0;display:grid;place-content:center;justify-items:center;gap:22px;background:#0a0408b8;direction:rtl}
+.stage .rowc{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;perspective:900px}
+.stage figure{margin:0;display:grid;gap:12px;justify-items:center;color:#fff;font:400 26px/1.1 Rakkas,Tajawal,serif}
+.flip{position:relative;width:10em;height:14em;font-size:clamp(10px,2.6vw,16px);transform-style:preserve-3d}
+.flip .pc{position:absolute;inset:0;font-size:1em;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .pc:last-child{transform:rotateY(180deg)}
+.stage figure small{display:block;text-align:center;font:700 16px/1.6 Tajawal,sans-serif;color:var(--soft)}
+.stage h2{font-size:40px!important;color:var(--gold);text-shadow:0 3px 0 #000}
+
+.kc.dec{border-color:#9a63c4;background:#170c20}.kc.dec .ic{border-color:#9a63c4}.kc.dec .pic{filter:saturate(.7) brightness(.85)}
+.kc i{font:800 13px/1.5 Tajawal,sans-serif;color:#d9b3f5}
+.trick{display:grid;justify-items:center;gap:6px;margin-top:20px;padding:12px 16px 18px;border-radius:14px;background:#0005;max-width:560px}
+.trick h3{font-size:24px;color:#d9b3f5}.trick p{font-size:15px!important}.trick .kills{margin-top:16px}
+#deckp.go{touch-action:none;cursor:grab}
+/* ---------- وضع المطوّر ---------- */
+#dev{position:fixed;z-index:35;left:10px;bottom:10px;width:min(290px,100vw - 20px);max-height:min(640px,100vh - 80px);overflow-y:auto;display:grid;gap:9px;padding:12px;border-radius:12px;background:#0e1a14;color:#d9f5e3;border:2px solid #4fd08a;box-shadow:0 14px 40px #000c;font-size:14px}
+#dev h3{font:800 17px/1.3 Tajawal,sans-serif;display:flex;justify-content:space-between;align-items:center}
+#dev button{min-height:38px;padding:4px 8px;background:#1f3a2b;font-size:14px;border-radius:7px}
+#dev button[aria-pressed=true]{background:#4fd08a;color:#06140c}
+#dev .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#dev .g.t{grid-template-columns:repeat(3,1fr)}
+#dev select{min-height:40px;font-size:16px;padding:4px 8px;border-color:#2f6b4a;background:#0a120e}
+#dev label{display:grid;gap:3px;font-weight:700}
+#devP{position:fixed;z-index:35;left:10px;top:58px;min-height:40px;background:#4fd08a;color:#06140c;box-shadow:0 4px 14px #000a}
+/* ---------- إغماض العين: جفنين يقفلون الشاشة ---------- */
+#eyes{position:fixed;inset:0;z-index:25;visibility:hidden;transition:visibility 0s 1s;color:#f6e9d0;text-align:center}
+#eyes.shut,#eyes.red,#eyes.blue{visibility:visible;transition:none}
+#eyes .lid{position:absolute;left:-15%;right:-15%;height:62%;background:#000;transition:transform 1s cubic-bezier(.6,0,.3,1)}
+#eyes .top{top:0;transform:translateY(-101%);border-radius:0 0 50% 50%/0 0 90px 90px}
+#eyes .bot{bottom:0;transform:translateY(101%);border-radius:50% 50% 0 0/90px 90px 0 0}
+#eyes.shut .lid{transform:none}
+#eyeIn{position:absolute;inset:0;overflow-y:auto;display:grid;align-content:safe center;justify-items:center;gap:14px;padding:20px 14px;opacity:0;transition:opacity .5s}
+#eyes.red #eyeIn,#eyes.blue #eyeIn{opacity:1}
+#eyes.red #eyeIn{background:radial-gradient(ellipse at 50% 45%,#7d1410,#3a0607 55%,#120102)}
+#eyes.blue #eyeIn{background:radial-gradient(ellipse at 50% 45%,#1c5a94,#0b2748 55%,#020a16)}
+#eyes h2{font-size:clamp(30px,5vw,44px);text-shadow:0 3px 0 #0008}
+#eyeIn p{font-size:17px;max-width:560px}
+#eyeN{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:24px;opacity:0;transition:opacity .4s;pointer-events:none}
+#eyes.shut #eyeN{opacity:1;transition-delay:.8s}
+#eyeN h2{color:#cdb99a}#eyeN p{color:#8d7c69;font-size:17px}
+.kills{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 14px;max-width:880px;--e:11px}
+.kills.many{--e:8.8px}
+.kc{font-size:var(--e);position:relative;width:10em;height:14.4em;min-height:0;padding:.45em;border-radius:.9em;background:#170607;color:#f6e9d0;border:.25em solid #c43b30;box-shadow:0 .5em 1em #000a;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.kc .pic{flex:1;min-height:0;border-radius:.5em;overflow:hidden;filter:sepia(.55) saturate(1.5) hue-rotate(-28deg) brightness(.82)}
+.kc .ic{position:absolute;z-index:2;top:-1em;left:-.8em;width:3.8em;height:3.8em;padding:.45em;border-radius:50%;background:#f6ead0;border:.25em solid #c43b30;box-shadow:0 2px 5px #000a}
+.kc b{font-size:max(14px,1.5em);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc:hover:not(:disabled){transform:translateY(-6px)}
+.kc.on{transform:translateY(-10px) scale(1.05);box-shadow:0 0 0 4px #ffd27a,0 14px 26px #000}
+.kc:disabled{opacity:.75}.kc.on:disabled{opacity:1}
+.kc em{position:absolute;inset:auto -4px 2.6em;font:800 13px/1.35 Tajawal,sans-serif;background:#ffd27a;color:#1d0c10;border-radius:5px;padding:2px 4px}
+.blue .kc,.kc.sh{border-color:#5fa8e0;background:#06182b}.blue .kc .ic{border-color:#5fa8e0}.blue .kc .pic{filter:saturate(.75) brightness(.92)}
+#eyeGo:disabled{opacity:1;background:#6d5a4a;color:#f6e9d0}
+#eyeGo{position:sticky;bottom:6px;z-index:3;box-shadow:0 6px 18px #000;background:#ffd27a;color:#1d0c10;min-width:200px;font-size:18px}
+.mates{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.mates span{background:#0006;border-radius:20px;padding:4px 14px;font-weight:700}
+#eyeC{width:min(420px,100%);display:grid;gap:6px;text-align:start}
+#eyeC form{display:flex;gap:8px}#eyeC button{flex:none;background:#0008}
+#eyeC input{background:#0007;border-color:#fff4}
+.clk{font:800 17px/1 Tajawal,sans-serif;font-variant-numeric:tabular-nums}
+.clk:empty{display:none!important}
+#bar>.clk{min-width:54px;text-align:center;padding:7px 10px;border-radius:20px;background:var(--field);color:var(--gold)}
+.clk.low{background:var(--red)!important;color:#fff!important}
+.seat .clk{position:absolute;z-index:5;left:50%;bottom:-9px;transform:translateX(-50%);padding:5px 12px;border-radius:20px;background:var(--gold);color:var(--ink);box-shadow:0 2px 6px #0009}
+#eyeIn>.clk{font-size:24px;padding:9px 18px;border-radius:24px;background:#0007}
+
+#side{grid-row:2;grid-column:2;display:flex;flex-direction:column;background:var(--deep);position:sticky;top:0;height:calc(100vh - 50px)}
+#feed{flex:1;overflow-y:auto;padding:12px 14px;display:grid;gap:7px;align-content:start;font-size:15px;line-height:1.4}
+#feed .l{color:var(--soft)}
+#feed .l.death,#feed .l.bad{color:#ff9c88;font-weight:700}
+#feed .l.night,#feed .l.dawn,#feed .l.consp,#feed .l.end{color:var(--gold);font-weight:700}
+#feed .c{background:var(--field);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+#feed .c.tra{background:#7c2430}
+#feed .c b{color:var(--teal)}
+#chat{display:flex;gap:8px;padding:10px}
+#chat button{flex:none}
+#toast{position:fixed;top:64px;left:50%;transform:translate(-50%,-20px);background:var(--paper);color:var(--ink);font-weight:800;padding:12px 22px;border-radius:10px;opacity:0;visibility:hidden;pointer-events:none;transition:.25s;z-index:40;box-shadow:0 8px 30px #000a;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#toast.big{background:var(--red);color:#fff;font-size:20px}
+.dense #board{gap:8px;padding:20px 14px 4px}
+.dense #L,.dense #R{gap:10px}
+@media(max-width:1000px){
+ #game{grid-template-columns:minmax(0,1fr)}
+ #chatBtn{display:block}
+ #side{display:none;position:fixed;z-index:10;inset:50px 0 0;height:auto;grid-column:1}
+ #side.open{display:flex}
+}
+@media(max-height:860px){#hand{--e:9.2px;margin-top:10px}.card small{display:none!important}#say{min-height:48px}}
+@media(max-height:700px){#hand{--e:8px}#say p{display:none}}
+/* الجوال: عمودين، والسحابات تحتهم */
+#board.phone{grid-template:auto auto auto auto/1fr 1fr;grid-template-areas:"t t" "l r" "c c" "b b";gap:12px 8px;padding:16px 10px 4px}
+.phone #L,.phone #R{justify-content:flex-start}
+.phone #C{grid-auto-flow:column;align-items:center;gap:14px}
+.phone .piles{--w:42px;gap:14px}
+.phone .pile{font-size:13px}.phone .pile .face{margin-bottom:6px}
+.phone .seat.mine{width:100%;gap:10px;padding:8px}
+.phone .seat.mine .lay{flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
+.phone .seat.mine .who{width:74px;height:104px}
+.phone .seat.mine .trs{--w:46px}
+.phone .seat.mine .frs{--w:38px}
+#board.phone{align-content:space-evenly}
+@media(max-width:560px){
+ #bar{padding:2px 6px}#bar button{padding:6px 5px;font-size:14px}#bar>.clk{min-width:40px;padding:6px 8px}#bar h2{font-size:22px}
+ #table{border-width:5px;border-radius:12px}
+ #hand{--e:8.6px}
+ .tabs{padding:10px 12px}.tabs button{padding:6px 9px;font-size:14px}
+ #say{padding:4px 12px}#say h3{font-size:19px}#say p{font-size:14px}
+}
+</style>
+<section id="game" hidden>
+  <div id="bar"><h2 id="ph"></h2><span class="clk" id="clock"></span><button id="chatBtn">السوالف</button><button data-rules>القوانين</button><button id="mute"></button><button id="devB" title="وضع المطوّر (F2)">تجربة</button><button data-leave>اطلع</button><div id="time"></div></div>
+  <div id="table">
+    <div id="board"><div id="T"></div><div id="L"></div><div id="C"></div><div id="R"></div><div id="B"></div></div><div id="names"></div>
+    <div id="dock"><div id="say" aria-live="polite"></div><div id="look" hidden></div><div id="hand"></div></div>
+  </div>
+  <aside id="side"><div id="feed"></div><form id="chat"><input id="msg" maxlength="160" autocomplete="off" aria-label="اكتب رسالة"><button class="main">أرسل</button></form></aside>
+</section>
+<div id="eyes"><div id="eyeP"></div><div id="eyeIn"><span class="clk"></span><div id="eyeT"></div><div id="eyeK"></div><button id="eyeGo"></button><div id="eyeC"><div id="eyeM"></div><form id="eyeF"><input id="eyeI" maxlength="160" autocomplete="off" aria-label="همس للخونة" placeholder="همس بينكم بس"><button>أرسل</button></form></div></div><div class="lid top"></div><div class="lid bot"></div><div id="eyeN" aria-live="polite"></div></div>
+<div id="court" hidden><span class="clk"></span><div id="ctT"></div><div id="ctC"></div><div id="ctB"></div></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="dev" hidden></div><button id="devP" hidden>وضع المطوّر</button>
+<div id="toast" role="status"></div>
+<div id="pcOnly"><h2>اللعبة للكمبيوتر</h2><p>افتح الرابط من جهازك واللعب بالماوس.</p></div>
+
+<!-- ================= النوافذ ================= -->
+<style>
+dialog{border:0;border-radius:14px;padding:0;background:var(--paper);color:var(--ink);width:min(680px,100vw - 24px);max-height:86vh}
+dialog::backdrop{background:#12060acc}
+dialog .in{padding:20px 24px 24px;display:grid;gap:12px}
+dialog h2{font-size:34px}dialog h3{font-size:24px;margin-top:6px}
+dialog ul{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+dialog button{background:var(--ink);justify-self:start}
+#rules{width:min(820px,100vw - 24px)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:var(--paper);padding:14px 24px 10px;border-bottom:2px solid var(--ink)}
+.tabs button{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px #1d0c1055;padding:6px 14px}
+.tabs button[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:none}
+.tabs [data-close]{margin-inline-start:auto;background:var(--ink);color:#fff}
+#rules section{display:grid;gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.cards>div{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;line-height:1.4}
+.cards b{display:block}
+.cards p b{font-size:18px}
+.cards .pc{font-size:8.4px}.cards .pc small{display:none}
+.folkc{flex:none;width:92px;height:122px;border:4px solid #fbf4e4;border-radius:9px;overflow:hidden;box-shadow:0 1px 0 #b99f6d,2px 4px 9px #0007}
+.show{display:flex;flex-wrap:wrap;gap:10px}.show .pc{font-size:9.6px}
+.bare{padding:0;background:none!important;min-height:0}
+#rules table{border-collapse:collapse;width:100%;text-align:center;font-size:15px}
+#rules td,#rules th{border:1.5px solid #1d0c1066;padding:4px 2px}
+#rules th{text-align:center}
+</style>
+<dialog id="rules"><div class="tabs"><button data-tab="law">القوانين</button><button data-tab="deckTab">أوراق اللعب</button><button data-tab="folkTab">الشخصيات</button><button data-close>إغلاق</button></div><div class="in">
+ <section id="law">
+  <h3>الفكرة</h3>
+  <p>كل لاعب قدامه أوراق محاكمة مقلوبة: أغلبها "مسالم"، وبينها "خائن" و"الشايب". اللي تجيه ورقة خائن يصير خائن لين آخر اللعبة، حتى لو راحت منه الورقة.</p>
+  <p>أول اللعبة تشوف أوراقك وتحطها على الطاولة بالترتيب اللي تبيه. بعدها تنقلب وتعتمد على ذاكرتك. إذا جتك ورقة من المؤامرة تشوفها مرة وحدة.</p>
+  <h3>الفوز</h3>
+  <ul><li><b>المسالمين</b> يفوزون إذا انكشفت كل أوراق "خائن".</li><li><b>الخونة</b> يفوزون إذا مات كل المسالمين، ولو بقى خائن واحد عايش يفوزون كلهم.</li></ul>
+  <h3>دورك</h3>
+  <p>تسوي شي واحد من اثنين، واللي قدامه القطة السوداء يبدأ أول:</p>
+  <ul><li>تسحب ورقتين وينتهي دورك.</li><li>أو تلعب ورقة أو أكثر من يدك، بدون حد. إذا خلص ورقك ينتهي دورك على طول، وإذا بقى معك ورق اضغط "خلصت دوري".</li></ul>
+  <p>كل دور له وقت محدد (دقيقة، وتتغير من الإعدادات). إذا خلص الوقت وأنت ما سويت شي، تنسحب لك ورقتين وينتقل الدور.</p>
+  <p>إذا جا دورك وما معك ورق، اللعبة تسحب لك بعد لحظات.</p>
+  <p>الاختيار في بداية دورك: إذا لعبت ما تقدر تسحب، وإذا سحبت ما تقدر تلعب.</p>
+  <p>ما تقدر تلعب ورقة على نفسك، ولا ورقة ترجع لك فايدتها. وإذا وصل لاعب سبعة اتهامات، اللي حط الأخير يكشف ورقة من أوراق محاكمته، وتنحرق الاتهامات.</p>
+  <h3>ترتيب أوراق المحاكمة</h3>
+  <p>في دورك بس، تقدر تسحب أي ورقة من أوراق محاكمتك وتغير مكانها. ما تنحسب عليك حركة. الكل يشوف أي ورقة تحركت، بس ما يعرفون وش هي.</p>
+  <h3>متى يموت اللاعب</h3>
+  <ul><li>انكشفت له ورقة "خائن".</li><li>انكشفت كل أوراق محاكمته.</li><li>اغتالوه الخونة بالليل. بعد ما الكل يقرر، تشوفون القرية من بعيد: طلقة وحدة يعني انقتل، وتبادل إطلاق نار يعني نجا.</li><li>مات اللي مربوط معه بورقة ارتباط.</li></ul>
+  <p>الميت له آخر ثلاث كلمات، وبعدها يسكت لين تخلص اللعبة.</p>
+  <h3>الفجر</h3>
+  <p>أول خطوة. الكل يغمّض، وبعدها الخونة يفتحون عيونهم ويتعرفون على بعض ويحطون القطة السوداء قدام أي لاعب، حتى قدام واحد منهم. بالنهار ما فيه أي علامة تذكرك مين معك، فاحفظهم.</p>
+  <h3>المؤامرة</h3>
+  <ul><li>اللي سحبها يكشف ورقة محاكمة من صاحب القطة السوداء. إذا ما فيه قطة، ما ينكشف شي.</li><li>كل لاعب ياخذ ورقة مقلوبة من اللي على يساره.</li><li>جتك "خائن"؟ صرت معهم. جتك "الشايب"؟ صرت أنت الشايب.</li></ul>
+  <h3>الليل</h3>
+  <ul><li>ورقة الليل آخر ورقة في السحابات.</li><li>الكل يغمّض. الخونة يفتحون عيونهم ويختارون ورقة اغتيال.</li><li><b>الإيهام:</b> بدل الاغتيال، يقدرون يختارون واحد منهم. ما يموت، بس يكشف ورقة غير ورقة الخائن، والباقين يحسبونه نجا من اغتيال.</li><li>إذا ما اتفقوا على واحد، يطلع واحد من اختياراتهم عشوائي.</li><li>الخونة يغمضون، والشايب يفتح عينه بدون ما يعرف مين اختاروا، ويحط الدرع قدام أي لاعب غير نفسه.</li><li>كل واحد يقرر: يخاطر، أو يكشف ورقة من أوراقه ويتحصن. اللي معه درع أو سلاح ما عليه.</li><li>بعدها ينخلط المحروق ويرجع سحابات، ويكمل اللعب من وين ما وقف.</li></ul>
+  <h3>تفاصيل صغيرة</h3>
+  <ul><li>إذا انكشفت ورقة الشايب ما يموت صاحبها، بس محد يحمي بعدها.</li><li>الناقة تنقل كل اللي قدام اللاعب، حتى الاتهامات والقطة و"ريح شوي".</li><li>الحصن يصد الاتهامات المباشرة، بس ما يصد اللي توصل بالناقة.</li><li>إذا اجتمع الارتباطين عند واحد ينحرقون.</li><li>إذا بقى اثنين بس، تطلع الأوراق الزرقاء والناقة والسرقة من اللعبة.</li></ul>
+  <h3>توزيع أوراق المحاكمة</h3>
+  <table><tr><th>لاعبين</th><td>٤</td><td>٥</td><td>٦</td><td>٧</td><td>٨</td><td>٩</td><td>١٠</td><td>١١</td><td>١٢</td></tr><tr><th>مسالم</th><td>١٨</td><td>٢٣</td><td>٢٧</td><td>٣٢</td><td>٢٩</td><td>٣٣</td><td>٢٧</td><td>٣٠</td><td>٣٣</td></tr><tr><th>خائن</th><td>١</td><td>١</td><td>٢</td><td>٢</td><td>٢</td><td>٢</td><td>٢</td><td>٢</td><td>٢</td></tr><tr><th>شايب</th><td>١</td><td>١</td><td>١</td><td>١</td><td>١</td><td>١</td><td>١</td><td>١</td><td>١</td></tr><tr><th>لكل لاعب</th><td>٥</td><td>٥</td><td>٥</td><td>٥</td><td>٤</td><td>٤</td><td>٣</td><td>٣</td><td>٣</td></tr></table>
+  <p><b>الوضع الأصعب (اختياري):</b> خائن زيادة، والمؤامرة تجمع الأوراق المسحوبة وتوزعها عشوائي.</p>
+ </section>
+ <section id="deckTab" hidden></section><section id="folkTab" hidden></section>
+</div></dialog>
+<dialog id="ask"><div class="sadu"></div><div class="in" id="askIn"></div></dialog>
+
+<link rel="stylesheet" href="retro.css"><div id="crt"></div>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="scene.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), { Room, CARDS, CHARS, ROLES } = Layl;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const mem = { get(k) { try { return JSON.parse(localStorage.getItem('layl-' + k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('layl-' + k) : localStorage.setItem('layl-' + k, JSON.stringify(v)); } catch {} } };
+const put = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+const char = k => CHARS.find(c => c.k === k);
+const dev = { on: false, open: false, peek: false, stop: false, fast: false, auto: false };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let V = null, net = null, online = false, sel = null, until = 0, span = 1, phaseKey = '', wasTra = null, toastT;
+
+if (!Scene.ok) $('sky').innerHTML = Art.scene;
+$('name').value = mem.get('name') || '';
+
+function toast(t, big) { const e = $('toast'); e.textContent = t; e.className = 'on' + (big ? ' big' : ''); clearTimeout(toastT); toastT = setTimeout(() => (e.className = big ? 'big' : ''), big ? 5000 : 2600); }
+let menuAt = '', rawiT;
+const LINES = ['بينكم خونة. اكشفوهم قبل يحل الليل.', 'اجلس… الورق ينتظرك.', 'احفظ ورقك زين، ما بتشوفه مرة ثانية.', 'اللي يحط السابعة يمسك البندقية.', 'طلقة وحدة بالليل… يعني واحد ناقص.', 'لا تثق باللي على يسارك.'];
+function speak(i = 0) { // الراوي يتكلم حرف حرف
+  clearTimeout(rawiT); const L = LINES[i % LINES.length], e = $('rawi'); let n = calm ? L.length : 0; (function go() { e.textContent = L.slice(0, n); if ($('home').hidden) return; rawiT = n++ < L.length ? setTimeout(go, 48) : setTimeout(() => speak(i + 1), 5200); })();
+}
+function menu(at = '') { // الورق على الطاولة هو القائمة
+  menuAt = at; $('sheet').hidden = !at; $('mcards').hidden = !!at; $('home').className = at ? 'open' : ''; $('pPlay').hidden = at !== 'play'; $('pOn').hidden = at !== 'on'; $('shT').textContent = at === 'on' ? 'أونلاين مع ربعك' : 'جلسة ضد البوتات'; $('resume').hidden = !mem.get('solo2');
+  if (!Scene.ok) return void $('home').classList.add('flat'); Scene.mood({ panel: at ? 1 : 0 });
+  const els = [...$('mcards').children].filter(e => !e.hidden); at ? Scene.cards(null) : Scene.cards({ key: 'menu' + els.length + Date.now(), mode: 'row', menu: 1, my: 1, sel: null, me: 'heir', cards: els.map(e => ({ role: e.dataset.f, up: 1 })), els });
+}
+function show(id) { for (const s of ['home', 'lobby', 'game']) $(s).hidden = s !== id; Scene.mood(id === 'game' ? { mode: 'game' } : { mode: 'home', dark: 0, red: 0, look: 0, panel: 0 }); if (id === 'home') { $('toast').className = ''; menu(); speak(); } else { clearTimeout(rawiT); Scene.ok && Scene.cards(null); } }
+function myName() { const n = $('name').value.trim(); if (!n) { $('homeErr').textContent = 'اكتب اسمك أول.'; $('name').focus(); return null; } mem.set('name', n); $('homeErr').textContent = ''; return n; }
+
+// ---------- الاتصال ----------
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'صار خطأ'); return j;
+}
+function goOnline(s) {
+  mem.set('online', s); let es, dead = false; const beat = setInterval(() => post('/api/ping').catch(() => {}), 240000); // عشان السيرفر المجاني ما ينام وأنتم تلعبون
+  net = { online: true, send: a => post('/api/act', { ...s, a }), stop() { dead = true; clearInterval(beat); es.close(); } };
+  const open = () => {
+    es = new EventSource(`/api/stream?code=${encodeURIComponent(s.code)}&token=${encodeURIComponent(s.token)}`);
+    es.onmessage = e => { if (!dead) render(Object.assign(JSON.parse(e.data), { at: Date.now() })); };
+    es.onerror = () => {
+      if (dead || es.readyState !== 2) return;
+      // السيرفر رفض: نتأكد هل الغرفة لسا موجودة
+      post('/api/act', { ...s, a: { t: 'say', text: '' } }).then(() => setTimeout(open, 2000)).catch(e => {
+        if (/Failed|fetch|network/i.test(e.message)) { toast('انقطع الاتصال، نحاول مرة ثانية'); return setTimeout(open, 3000); }
+        dead = true; mem.set('online', null); home(); $('homeErr').textContent = 'هالغرفة انتهت.';
+      });
+    };
+  };
+  open();
+}
+function goSolo(room) {
+  let id = room.s.host || 'p1';
+  const draw = () => { mem.set('solo2', room.s.g && room.s.g.phase !== 'end' ? room.s : null); render(room.view(id, dev.peek)); };
+  const shift = d => { const g = room.s.g; g.since += d; g.until += d; for (const k in g.botAt) g.botAt[k] += d; until += d; };
+  let last = Date.now();
+  const t = setInterval(() => { // يوقف الوقت إذا فتحت نافذة أو طلعت من الصفحة أو وقت عرض ورقة
+    const now = Date.now(), d = now - last, g = room.s.g; last = now;
+    if (g && g.phase !== 'end' && (busy || document.hidden || d > 2000 || dev.stop || document.querySelector('dialog[open]'))) return shift(d);
+    if (g && g.phase !== 'end' && dev.fast) shift(-d * 5);
+    if (room.tick()) draw();
+  }, 300);
+  net = { online: false, draw, dev(a) { room.dev(id, a); if (a.t === 'be') { id = a.to; V = null; wasTra = null; sel = null; dev.auto = false; } draw(); },
+    send: async a => { room.act(id, a); draw(); }, stop() { clearInterval(t); } };
+  draw();
+}
+function home() { Object.assign(dev, { on: false, open: false, peek: false, stop: false, fast: false, auto: false }); devDraw(); if (net) net.stop(); net = null; V = null; next = null; seenFx = 0; $('fx').textContent = ''; clearTimeout(eyeLater); view3('off'); $('court').hidden = true; courtOf = null; document.body.classList.remove('focus', 'shake', 'acting', 'cine'); Scene.mood({ focus: null }); keeping = grabbing = holdC = false; if (Scene.ok) Scene.cards(null); eyeWas = ''; $('eyes').className = 'off'; sel = null; phaseKey = ''; wasTra = null; show('home'); }
+async function send(a) { try { await net.send(a); return true; } catch (e) { toast(e.message); return false; } }
+
+document.querySelectorAll('.chips').forEach(c => { const s = $(c.dataset.for), v = (mem.get('cfg') || {})[s.id]; if (v !== undefined) s.value = v; const draw = () => (c.innerHTML = [...s.options].map(o => `<button type="button" data-v="${o.value}" aria-pressed="${o.selected}">${o.textContent}</button>`).join('')); s.onchange = draw; draw(); c.onclick = e => { const b = e.target.closest('[data-v]'); if (b) { s.value = b.dataset.v; draw(); snd(.05, 2600, .25); } }; });
+for (const id of ['sHand', 'sOne', 'sHard']) $(id).checked = !!(mem.get('cfg') || {})[id];
+document.querySelectorAll('.mc').forEach(b => { b.onpointerenter = () => snd(.06, 2700, .12); if (b.dataset.m) b.onclick = () => { snd(.12, 1500, .35); menu(b.dataset.m); $(b.dataset.m === 'play' ? 'solo' : 'back').focus({ preventScroll: true }); }; });
+$('back').onclick = () => { $('homeErr').textContent = ''; snd(.1, 2200, .25); menu(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && menuAt && !$('home').hidden && !document.querySelector('dialog[open]')) $('back').click(); });
+$('mute2').onclick = () => $('mute').click();
+$('create').onclick = async () => { const n = myName(); if (!n) return; try { goOnline(await post('/api/create', { name: n })); } catch (e) { $('homeErr').textContent = e.message; } };
+$('join').onclick = async () => { const n = myName(); if (!n) return; try { goOnline(await post('/api/join', { name: n, code: $('code').value })); } catch (e) { $('homeErr').textContent = e.message; } };
+$('solo').onclick = () => {
+  const n = $('name').value.trim() || 'أنت'; mem.set('name', $('name').value.trim() || null); mem.set('cfg', { count: $('count').value, sSecs: $('sSecs').value, sHand: $('sHand').checked, sOne: $('sOne').checked, sHard: $('sHard').checked });
+  const r = new Room('SOLO'); r.join(n); while (r.s.members.length < +$('count').value) r.act('p1', { t: 'bot' }); r.act('p1', { t: 'opt', secs: +$('sSecs').value, hand: $('sHand').checked ? 3 : 0, hard: $('sHard').checked, one: $('sOne').checked }); r.act('p1', { t: 'start' }); goSolo(r);
+};
+$('resume').onclick = () => { const s = mem.get('solo2'); if (!s) return; if (s.g) { const d = Date.now() - s.g.since; s.g.since += d; s.g.until += d; s.g.botAt = {}; } goSolo(Room.from(s)); };
+
+// ---------- الغرفة ----------
+$('copy').onclick = async () => { const u = location.origin + '/#' + V.code; try { await navigator.clipboard.writeText(u); toast('انتسخ الرابط'); } catch { toast(u); } };
+$('start').onclick = () => send({ t: 'start' });
+$('addBot').onclick = () => send({ t: 'bot' });
+$('oHand').onchange = e => send({ t: 'opt', hand: e.target.checked ? 3 : 0 });
+$('oSecs').onchange = e => send({ t: 'opt', secs: +e.target.value });
+$('oOne').onchange = e => send({ t: 'opt', one: e.target.checked });
+$('oHard').onchange = e => send({ t: 'opt', hard: e.target.checked });
+$('who').onclick = e => { const b = e.target.closest('[data-kick]'); if (b) send({ t: 'kick', id: b.dataset.kick }); };
+function lobby() {
+  const host = V.me === V.host, n = V.members.length;
+  $('lcode').textContent = V.code; $('copy').parentNode.hidden = !net.online; $('lcount').textContent = `الموجودين: ${ar(n)}`;
+  put($('who'), V.members.map(m => `<li><span>${esc(m.name)}</span><small>${m.id === V.host ? 'المضيف' : m.bot ? 'بوت' : m.on ? '' : 'غير متصل'}</small>${host && m.id !== V.me ? `<button data-kick="${m.id}" aria-label="طلّع ${esc(m.name)}">طلّعه</button>` : ''}</li>`).join(''));
+  $('oHand').checked = V.opt.hand === 3; $('oHard').checked = V.opt.hard; $('oOne').checked = !!V.opt.one; $('oSecs').value = V.opt.secs; $('oSecs').disabled = $('oOne').disabled = $('oHand').disabled = $('oHard').disabled = !host;
+  $('start').hidden = $('addBot').hidden = !host; $('start').disabled = n < 4; $('addBot').disabled = n >= 12;
+  $('lwait').textContent = n < 4 ? `باقي ${ar(4 - n)} على الأقل عشان تبدون.` : host ? '' : 'ننتظر المضيف يبدأ.';
+}
+
+// ---------- الطاولة ----------
+const G = () => V.g, pl = id => G().players.find(p => p.id === id), me = () => pl(V.me);
+const blues = p => p.front.filter(c => CARDS[c.k].c === 'blue');
+const twoStep = k => k === 'camel' || k === 'rob';
+function can(p) { // هل ينفع تختاره للورقة المحددة
+  const c = sel.c, k = c.k, mine = p.id === V.me;
+  if (!p.alive) return false;
+  if (sel.to) return p.id !== sel.to && !mine;
+  if (mine) return k === 'camel' && p.char === 'camel' && p.front.length > 0;
+  if (CARDS[k].c === 'red') return !p.front.some(x => x.k === 'fort');
+  if (k === 'alibi') return p.points > 0;
+  if (k === 'pardon') return blues(p).length > 0;
+  if (k === 'rob' || k === 'arson') return p.hand > 0 && p.char !== 'loner';
+  if (k === 'camel') return p.front.length > 0;
+  return true;
+}
+const SHORT = { acc: 'اتهام واحد', evi: '٣ اتهامات', wit: '٧ اتهامات', alibi: 'تشيل ٣ اتهامات', camel: 'تنقل أوراق لاعب', rob: 'تعطي يده لغيره', arson: 'تحرق ورق يده', pardon: 'تحرق ورقة زرقاء', wind: 'يفوته دوره', fort: 'يصد الاتهامات', weapon: 'ما ينغتال', link: 'يموتون مع بعض', cat: 'تضره المؤامرة', consp: 'تتبدل الأوراق', night: 'الخونة يصحون' };
+const nick = k => k === 'cat' ? 'القطة' : CARDS[k].n;
+const PH = { dawn: 'الفجر', play: 'النهار', reveal: 'المحاكمة', consp: 'المؤامرة', night: 'الليل', confess: 'بعد الليل', end: 'انتهت اللعبة' };
+
+// وش المطلوب مني أضغط عليه الحين؟ لاعب، أو ورقة محاكمة
+function want() {
+  const g = G(), m = me(); if (sel) return { seat: 'sel' }; if (!m.alive) return {};
+  if (g.step) return {};
+  if (!g.my) return {};
+  return { trial: g.phase === 'reveal' ? g.ask.target : g.phase === 'consp' ? g.leftOf : g.phase === 'confess' ? V.me : null };
+}
+const okSeat = (p, w) => w === 'sel' && can(p);
+
+// الورق
+const face = (k, cls = '') => `<span class="pc ${CARDS[k].c} ${cls}">${CARDS[k].v ? `<u>${ar(CARDS[k].v)}</u>` : ''}<b>${nick(k)}</b>${Art.icon(k)}<small>${SHORT[k]}</small></span>`;
+const BACK = `<span class="pc bk">${Art.deck}</span>`, TBACK = `<span class="pc bk">${Art.back}</span>`;
+const verdict = (r, cls = '') => `<span class="pc tri ${r} ${cls}">${Art.icon(r)}<b>${ROLES[r]}</b></span>`;
+// أوراقك تنحط مقلوبة وتعتمد على ذاكرتك. تنكشف لك بس إذا انكشفت للكل، أو مت، أو انتهت اللعبة
+const known = (p, t) => t.role && (t.up || p.id !== V.me || !p.alive || G().phase === 'end' || dev.peek);
+const trial = (t, i, p) => p.id === V.me && want().trial === V.me && !t.up ? `<button class="slot pk ${pickAt === i ? 'on' : ''}" data-i="${i}" data-choose="${i}" aria-pressed="${pickAt === i}" aria-label="ورقتك رقم ${ar(i + 1)}">${known(p, t) ? verdict(t.role) : TBACK}</button>` : `<span class="slot" data-i="${i}" title="${known(p, t) ? ROLES[t.role] : 'ورقة محاكمة مقلوبة'}">${known(p, t) ? verdict(t.role, t.up ? 'up' : '') : TBACK}</span>`;
+let laid = [], laidKey = ''; // أول اللعبة: أي ورقة حطيتها في أي خانة
+const looking = () => G().step === 'look' && G().eyes === 'look' && !G().ready;
+function lookSlots() { return laid.map((o, i) => o === null ? `<span class="slot ls" data-ls="${i}"><span class="hole"></span></span>` : `<button class="slot ls" data-ls="${i}" data-un="${i}" aria-label="رجّع الورقة ${ar(i + 1)} ليدك">${TBACK}</button>`).join(''); }
+function look() {
+  const g = G(), on = looking(); $('look').hidden = !on; if (!on) return;
+  const T = me().trials, key = V.code + g.log[0].i + V.me + T.map(t => t.role).join('') + g.players.map(p => p.char).join(''); if (key !== laidKey) { laidKey = key; laid = T.map(() => null); }
+  put($('look'), T.map((t, i) => laid.includes(i) ? '' : `<button class="tc pc tri ${t.role} big" data-lay="${i}" aria-label="حط ورقة ${ROLES[t.role]} على الطاولة">${Art.icon(t.role)}<b>${ROLES[t.role]}</b></button>`).join(''));
+}
+function lay(i, at) { // ورقة من يدك إلى خانة على الطاولة
+  const s = at !== undefined && laid[at] === null ? at : laid.indexOf(null); if (s < 0) return; laid[s] = i; snd(.09, 1300, .3); table();
+}
+function fronts(p) { // المتشابه جنب بعض، والاتهامات أول
+  const rank = c => ['red', 'blue', 'green'].indexOf(CARDS[c.k].c) + c.k;
+  let h = [...p.front].sort((a, b) => rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : a.id - b.id).map(c => `<span class="slot" data-c="${c.id}" data-k="${c.k}" title="${CARDS[c.k].n}: ${CARDS[c.k].d}">${face(c.k)}</span>`).join('');
+  if (p.id === G().guard) h += `<span class="slot" title="الدرع"><span class="pc blue">${Art.icon('eld')}</span></span>`;
+  return `<div class="frs">${h}</div>`;
+}
+function seat(p, form) {
+  const g = G(), w = want(), mine = p.id === V.me, cls = ['seat', form]; if (!p.alive) cls.push('dead'); if (mine && g.canArrange) cls.push('mov');
+  if ((g.phase === 'dawn' || g.phase === 'night') && g.step !== 'look' && g.voted === p.id) cls.push('chosen'); else if (w.seat) cls.push(okSeat(p, w.seat) ? 'can' : 'no');
+  else if (p.id === g.turn && p.alive && !['dawn', 'end', 'night'].includes(g.phase)) cls.push('now');
+  const by = Object.entries(g.votes || {}).filter(([a, b]) => b === p.id && a !== V.me).map(([a]) => esc(pl(a).name));
+  const waits = ['consp', 'confess'].includes(g.phase) && g.wait.includes(p.id);
+  const tag = [!p.alive && 'ميت', p.traitor ? 'خائن' : mine && p.alive && 'مسالم', mine && g.isElder && 'الشايب', by.length && `اختاره ${by.join('، ')}`, waits && 'يفكر…', !p.on && 'غير متصل'].filter(Boolean).join('، ');
+  if (!mine) return `<div class="${cls.join(' ')}" data-p="${p.id}"><div class="lay"><div class="trs">${p.trials.map((t, i) => trial(t, i, p)).join('')}</div>${p.alive ? fronts(p) : ''}</div></div>`;
+  return `<div class="${cls.join(' ')}" data-p="${p.id}">${cls.includes('now') ? '<span class="clk"></span>' : ''}<button class="who" data-seat="${p.id}" aria-label="${esc(p.name)}، ${ar(p.points)} اتهامات من ${ar(p.need)}، في يده ${ar(p.hand)}"><span class="in"><span class="pic">${Art.portrait(p.char)}</span><b>${esc(p.name)}</b></span>${p.points ? `<span class="pt ${p.need - p.points <= 2 ? 'hot' : ''}">${ar(p.points)} من ${ar(p.need)}</span>` : ''}${p.alive && !mine && p.hand ? `<span class="hd" title="في يده ${ar(p.hand)} ورق">${Art.deck}<em>${ar(p.hand)}</em></span>` : ''}</button><div class="lay"><div class="trs">${looking() ? lookSlots() : p.trials.map((t, i) => trial(t, i, p)).join('')}</div>${p.alive ? fronts(p) : ''}</div>${tag ? `<span class="tag ${p.traitor ? 'bad' : ''}">${tag}</span>` : ''}</div>`;
+}
+const plateEl = id => document.querySelector(`.np[data-p="${id}"]`);
+function plate(p) { // لوحة اسم اللاعب فوق مجسمه: تنضغط وينحط عليها ورق
+  const g = G(), w = want(), by = Object.entries(g.votes || {}).filter(([a, b]) => b === p.id && a !== V.me).map(([a]) => esc(pl(a).name)), now = !w.seat && p.id === g.turn && p.alive && !['dawn', 'end', 'night'].includes(g.phase);
+  const tag = [!p.alive && 'ميت', sel && sel.to === p.id && 'تاخذ منه', p.traitor && 'خائن', by.length && `اختاره ${by.join('، ')}`, ['consp', 'confess'].includes(g.phase) && g.wait.includes(p.id) && 'يفكر…', !p.on && 'غير متصل'].filter(Boolean).join('، ');
+  return `<button class="np ${p.alive ? '' : 'dead'} ${now || sel && sel.to === p.id ? 'now' : w.seat ? (okSeat(p, w.seat) ? 'can' : 'no') : ''}" data-p="${p.id}" data-seat="${p.id}" aria-label="${esc(p.name)}، ${ar(p.points)} اتهامات من ${ar(p.need)}، في يده ${ar(p.hand)}"><span class="nm"><b>${esc(p.name)}</b>${p.points ? `<span class="pts ${p.need - p.points <= 2 ? 'hot' : ''}" title="اتهامات">${ar(p.points)} من ${ar(p.need)}</span>` : ''}${p.alive && p.hand ? `<em title="في يده ${ar(p.hand)} ورق">${ar(p.hand)}</em>` : ''}${now ? '<span class="clk"></span>' : ''}</span>${tag ? `<span class="tg ${p.traitor ? 'bad' : ''}">${tag}</span>` : ''}</button>`;
+}
+let pickAt = null, pickKey = '';
+function pickReset() { const g = G(), id = want().trial, key = id ? g.phase + id + g.turn + g.nights + g.players.reduce((n, p) => n + p.trials.filter(t => t.up).length, 0) : ''; if (key !== pickKey) { pickKey = key; pickAt = null; } }
+// ---------- المحكمة: الكاميرا على اللاعب وأوراقه منفردة قدامه ----------
+let courtOf = null;
+const cardsN = n => n === 1 ? 'ورقة وحدة' : n === 2 ? 'ورقتين' : `${ar(n)} أوراق`;
+let holdC = false; // حركة الورق على الطاولة تخلص أول، وبعدها الكاميرا تروح للمتهم
+const left3 = p => p.trials.filter(t => !t.up).length;
+const D3 = Scene.ok; let keeping = false, grabbing = false;
+function court(force) { // force: نفتحها لمشهد الكشف حتى لو ما مرينا بمرحلة الاختيار
+  if (grabbing) return; // يدك تسحب الحين
+  const g = G(), id = force || (holdC ? null : g.phase === 'reveal' ? g.ask.target : g.phase === 'consp' && g.my ? g.leftOf : null), held = D3 && !id && !holdC && me().alive && (g.phase === 'consp' || keeping), open = !!id || held;
+  courtOf = id; $('court').hidden = !open; document.body.classList.toggle('focus', open && D3); Scene.mood({ focus: id ? { id, me: id === V.me, cards: true } : null });
+  if (!open) return D3 && Scene.cards(null);
+  if (held) {
+    $('court').className = 'held'; put($('ctC'), ''); put($('ctB'), ''); if (keeping) return;
+    put($('ctT'), `<h2>ورقتك بيدك</h2><p>${g.wait.length ? `باقي ${ar(g.wait.length)} يسحبون من اللي على يسارهم.` : ''}</p>`); return Scene.cards({ key: 'held', mode: 'held', me: me().char, cards: null, i: 0, sel: null, els: null });
+  }
+  const p = pl(id), mine = id === V.me, take = g.phase === 'consp' && !force, my = g.my && !force, who = g.ask ? esc(pl(g.ask.by).name) : '';
+  $('court').className = (take ? 'take ' : '') + (my ? 'my' : '') + (D3 ? '' : ' flat');
+  put($('ctT'), take ? `<h2>اسحب ورقة من ${esc(p.name)}</h2><p>هو اللي على يسارك. اضغط على الورقة أو اسحبها بيدك.</p>` : `<h2>${!(g.ask && g.ask.then === 'consp') ? `المحاكمة على ${mine ? 'راسك' : esc(p.name)}` : `القطة السوداء على ${mine ? 'راسك' : esc(p.name)}`}</h2><p>${my ? g.ask && g.ask.then === 'consp' ? 'أنت سحبت المؤامرة، فاختر الورقة اللي تنكشف.' : 'اختر الورقة اللي تنكشف.' : force ? '' : g.ask && g.ask.then === 'consp' ? `${who} سحب المؤامرة، فهو اللي يختار الورقة اللي تنكشف…` : g.ask ? `${who} حط التهمة السابعة، فهو اللي يختار الورقة…` : ''}</p>`);
+  put($('ctC'), p.trials.map((t, i) => D3 ? my && !t.up ? `<button class="tc" data-choose="${i}" aria-label="ورقة محاكمة ${ar(i + 1)}"></button>` : '' : t.up ? verdict(t.role, 'big up') : my ? `<button class="tc pc bk ${pickAt === i ? 'on' : ''}" data-choose="${i}" aria-label="ورقة محاكمة ${ar(i + 1)}">${Art.back}</button>` : `<span class="pc bk">${Art.back}</span>`).join(''));
+  put($('ctB'), take ? '' : `<span class="hp">${'<i></i>'.repeat(left3(p))}</span>${my ? `<button class="sure" data-pick="${pickAt}" ${pickAt === null ? 'disabled' : ''}>${pickAt === null ? 'ارفع ورقة' : 'اكشفها'}</button>` : ''}`);
+  if (D3) { const els = []; $('ctC').querySelectorAll('.tc').forEach(e => (els[+e.dataset.choose] = e)); Scene.cards({ key: `row${id}${g.phase}${g.turn}${left3(p)}`, mode: 'row', who: id, cards: p.trials.map(t => ({ up: t.up, role: t.up ? t.role : null })), my: my ? 1 : 0, sel: my ? pickAt : null, me: me().char, els }); }
+}
+async function expose(e) { // الورقة المختارة تطلع لك، تنقلب، وتضرب صاحبها
+  const p = pl(e.to); if (!p) return; const mine = p.id === V.me, bad = e.role === 'tra', left = left3(p) - 1; if (!D3) return stage('انكشفت ورقة', [[TBACK, verdict(e.role, 'big'), esc(p.name)]]);
+  if (courtOf !== e.to) { court(e.to); await wait(calm ? 0 : 1000); } else await wait(calm ? 0 : 200);
+  const i = e.n !== undefined ? e.n : p.trials.findIndex(t => !t.up); let quit; const skip = new Promise(q => (quit = q)), arm = setTimeout(() => addEventListener('pointerdown', quit, { once: true }), 900), T = [], at = (ms, f) => T.push(setTimeout(f, calm ? 0 : ms));
+  put($('ctC'), ''); Scene.cards({ key: `flip${e.i}`, mode: 'flip', who: p.id, cards: p.trials.map(t => ({ up: t.up, role: t.up ? t.role : null })), i, role: e.role, my: 0, sel: null, els: null }); snd(.1, 2600, .2);
+  const sb = $('ctB').querySelector('.sure'); if (sb) sb.remove(); const pp = $('ctT').querySelector('p'); if (pp && e.by) pp.textContent = `${pl(e.by).name} اختار الورقة رقم ${ar(i + 1)}`;
+  for (const t of [560, 760, 1000, 1160]) at(t, () => snd(.16, 62, 1.5)); // دقات قلب
+  at(1540, () => { // الضربة
+    Scene.hit(p.id); snd(.4, 95, 2.4); snd(.09, 2600, .9); snd(.7, 380, .8); if (bad) gong(1, .8); if (!bad) at(300, () => snd(.35, 3200, .5)); at(1900, () => snd(1.5, 1500, .12));
+    const h = document.createElement('div'); h.className = 'hurt' + (mine ? ' me' : ''); $('fx').append(h); at(3600, () => h.remove());
+    document.body.classList.add('shake'); at(260, () => document.body.classList.remove('shake'));
+    const S = $('ctB').querySelectorAll('.hp i'); S.length && S[S.length - 1].classList.add('gone');
+    $('ctT').innerHTML = `<h2 class="big">${bad ? 'طلع خائن!' : e.role === 'eld' ? 'طلعت ورقة الشايب!' : 'مسالم…'}</h2><p>${bad ? '' : left ? `${mine ? 'انضربت! باقي لك' : `انضرب ${esc(p.name)}، باقي له`} ${cardsN(left)}` : `انكشفت كل ${mine ? 'أوراقك' : 'أوراقه'}`}</p>`; $('ctT')._h = null;
+  });
+  await Promise.race([wait(calm ? 1500 : 3900), skip]); clearTimeout(arm); removeEventListener('pointerdown', quit); T.forEach(clearTimeout); document.body.classList.remove('shake'); document.querySelectorAll('.hurt').forEach(h => h.remove()); $('ctB')._h = $('ctC')._h = null;
+}
+
+// الشريط: عنوان، شرح، أزرار، وهل هو مطلوب مني
+function strip() {
+  const g = G(), m = me(), w = want(), T = esc(pl(g.turn).name), mates = g.players.filter(p => p.traitor && p.id !== V.me && p.alive).map(p => esc(p.name)).join('، ');
+  const B = (d, t) => `<button data-${d}>${t}</button>`;
+  if (g.phase === 'end') {
+    const inn = g.winner === 'inn', bad = g.players.filter(p => p.traitor).map(p => esc(p.name)).join('، ');
+    return [`${inn ? 'فازت الديرة' : 'فازوا الخونة'}! ${m.traitor === !inn ? 'مبروك، فريقك فاز' : 'فريقك خسر'}`, `الخونة كانوا: ${bad}.`, V.me === V.host ? B('again', 'جولة ثانية') : '', 1];
+  }
+  if (sel) return ['', '', ''];
+  if (g.step === 'look' && m.alive) { const all = !laid.includes(null); return g.ready ? ['أوراقك على الطاولة', 'ننتظر الباقين يحطون أوراقهم.'] : [all ? 'حفظت أماكنها؟' : 'احفظ أوراقك وحطها على الطاولة', all ? 'بعد ما تبدأ ما تقدر تشوفها. اضغط أي ورقة ترجع ليدك.' : 'اسحب كل ورقة لمكانها أو اضغط عليها. بتنقلب وتعتمد على ذاكرتك.', all ? B('ready', 'حفظتها، ابدأ') : B('layall', 'حطها كلها'), 1]; }
+  if (g.step) return [PH[g.phase], `أنت ميت وتشوف كل شي. الخونة: ${mates}.`];
+  if (g.phase === 'reveal') { const t = pl(g.ask.target), n = t.id === V.me ? 'أوراقك' : esc(t.name); return g.my ? [`اكشف ورقة محاكمة من ${n}`, 'ارفع الورقة اللي تبيها وأكّد.', '', 1] : [`${esc(pl(g.ask.by).name)} يختار ورقة يكشفها من ${n}`, 'إذا طلعت "خائن" يموت صاحبها.']; }
+  if (g.phase === 'consp') return g.my ? [`مؤامرة! اسحب ورقة من ${esc(pl(g.leftOf).name)}`, 'هو اللي على يسارك. إذا طلعت لك "خائن" تصير مع الخونة.', '', 1] : ['مؤامرة!', `كل واحد يسحب ورقة من اللي على يساره. باقي ${ar(g.wait.length)}.`];
+  if (g.phase === 'confess' && g.decoy && g.my) return ['دورك في الإيهام: اكشف ورقة', 'اختر ورقة غير ورقة الخائن. الباقين بيحسبونك نجيت من اغتيال.', pickAt === null ? '' : B(`pick="${pickAt}"`, 'اكشفها'), 1];
+  if (g.phase === 'confess') return g.my ? ['الخونة اختاروا ضحيتهم. تخاطر؟', 'ارفع ورقة من أوراقك على الطاولة واكشفها وتنجو، أو خاطر إنهم ما اختاروك.', (pickAt === null ? '' : B(`pick="${pickAt}"`, 'اكشفها')) + B('pick="-1"', 'أخاطر'), 1] : [g.guard === V.me ? 'الدرع قدامك، أنت بأمان' : 'كل واحد يقرر مصيره', `باقي ${ar(g.wait.length)}.`];
+  if (g.my) return g.drawn ? ['تقدر تلعب ورقة وحدة', 'اسحب ورقة من يدك على لاعب، أو خلّص دورك.', B('end', 'خلصت دوري'), 1]
+    : g.played ? ['كمّل أو خلّص', 'العب ورقة ثانية، أو خلّص دورك.', B('end', 'خلصت دوري'), 1]
+    : ['دورك', g.hand.length ? `اسحب من السحابات، أو حط ${V.opt.one ? 'ورقة وحدة' : 'ورقة أو أكثر'} من يدك قدام لاعب.` : 'ما معك ورق، بنسحب لك من السحابات الحين.', B('draw', `اسحب ${m.char === 'story' ? '٣ أوراق' : 'ورقتين'}`), 1];
+  return [`دور ${T}`, 'يا يسحب ورقتين، يا يلعب من يده.'];
+}
+
+// يدك مروحة. نفس عناصر الورق تبقى، فتتحرك بنعومة
+const H = new Map(); let ord = [];
+const inHand = () => { const h = G().hand; ord = [...ord.filter(id => h.some(c => c.id === id)), ...h.map(c => c.id).filter(id => !ord.includes(id))]; return ord.map(id => h.find(c => c.id === id)); };
+function hand(ok) {
+  const g = G(), box = $('hand'), cards = inHand(), ids = new Set(cards.map(c => c.id)), n = cards.length;
+  box.hidden = !n; box.className = ok ? 'ok' : '';
+  for (const [id, el] of H) if (!ids.has(id)) { el.remove(); H.delete(id); }
+  const e = parseFloat(getComputedStyle(box).getPropertyValue('--e')), w = e * 10, step = n > 1 ? Math.min(w * .86, (box.clientWidth - w - 28) / (n - 1)) : 0, deg = Math.min(3, 26 / n);
+  cards.forEach((c, i) => {
+    let el = H.get(c.id);
+    if (!el) { el = document.createElement('button'); el.className = 'card'; el.dataset.card = c.id; el.setAttribute('aria-label', `${CARDS[c.k].n}: ${CARDS[c.k].d}`); el.innerHTML = face(c.k, 'big'); H.set(c.id, el); }
+    const d = i - (n - 1) / 2; // أول ورقة على اليمين
+    el.style.setProperty('--x', `${-d * step}px`); el.style.setProperty('--r', `${-d * deg}deg`); el.style.setProperty('--y', `${Math.min(26, (d * deg) ** 2 * .13)}px`); el.style.zIndex = i + 1;
+    el.classList.toggle('on', !!sel && sel.c.id === c.id); el.setAttribute('aria-disabled', !ok);
+    if (el.parentNode !== box) box.append(el);
+  });
+}
+
+function table() {
+  const g = G(), m = me(), dark = g.phase === 'night' || g.phase === 'dawn' && g.step !== 'look';
+  if (sel && !(g.my && g.phase === 'play' && g.hand.some(c => c.id === sel.c.id))) sel = null;
+  $('ph').textContent = g.step === 'look' ? 'أوراقك' : PH[g.phase]; look(); pickReset();
+  // توزيع الكراسي: اللي على يسارك أول واحد، وبعدها مع عقارب الساعة
+  const W = $('board').clientWidth, phone = W < 680, i = g.players.indexOf(m), o = [...g.players.slice(i + 1), ...g.players.slice(0, i)], n = o.length;
+  const k = phone ? .7 : Math.max(.68, Math.min(1.25, (innerHeight - 260) / (n > 6 ? 470 : n > 5 ? 560 : 440), W / (n > 6 ? 1000 : n > 4 ? 860 : 640))); $('game').style.setProperty('--k', k.toFixed(2));
+  // كم لاعب في كل جنب، والباقي فوق. المقاس واحد للكل
+  const s = phone ? n >> 1 : n < 6 ? 1 : n < 10 ? 2 : 3, t = n - 2 * s, crowd = !phone && n > 6;
+  $('game').className = (dark ? 'dark' : '') + (crowd ? ' dense' : '');
+  const side = phone ? 60 : Math.max(84, Math.min(132, W * .115)); $('game').style.setProperty('--side', side.toFixed(0) + 'px');
+  $('board').classList.toggle('phone', phone);
+  $('game').style.setProperty('--mw', (phone ? (W - 28 - 2 * side) / 2 : Math.min(240 * k, (W - 32 - 2 * side - 12 * (t - 1)) / t, (W - 66 - 2 * side - (crowd ? 100 : 0) - (crowd ? 90 + m.trials.length * 66 + 20 : 190) * k) / 2)).toFixed(0) + 'px');
+  put($('L'), o.slice(0, s).reverse().map(p => seat(p, '')).join(''));
+  put($('T'), o.slice(s, n - s).map(p => seat(p, '')).join(''));
+  put($('R'), o.slice(n - s).map(p => seat(p, '')).join(''));
+  if (!(hold && hold.g && hold.t)) put($('B'), seat(m, 'mine'));
+  const draw = g.my && g.phase === 'play' && !g.played && !g.drawn && !sel, news = g.log[g.log.length - 1];
+  const thick = Array.from({ length: Math.ceil(g.deck / 7) }, (_, i) => `${i + 1}px ${(i + 1) * 1.6}px 0 ${i % 2 ? '#241038' : '#d8c496'}`).join(',') || 'none';
+  put($('C'), `<div class="piles"><button id="deckp" class="pile ${draw ? 'go' : ''}" ${draw ? 'data-draw' : 'tabindex="-1"'}><span class="face"><span style="display:block;border-radius:7px;box-shadow:${thick}">${g.deck ? BACK : ''}</span></span>السحابات ${ar(g.deck)}</button><div id="burnp" class="pile"><span class="face ${g.top ? '' : 'none'}">${g.burn > 2 ? `<span class="pc u1"></span>` : ''}${g.burn > 1 ? `<span class="pc u2"></span>` : ''}${g.top ? face(g.top) : ''}</span>المحروق ${ar(g.burn)}</div></div><p class="news">${esc(news.t)}</p>`);
+  court();
+  const [h, d, b, hot] = strip(); $('say').className = (hot ? 'hot' : '') + (sel ? ' off' : ''); put($('say'), `<div><h3>${h}</h3>${d && g.phase !== 'play' ? `<p>${d}</p>` : ''}</div>${b || ''}`);
+  hand(g.my && g.phase === 'play' && !(g.played && (g.drawn || V.opt.one))); if (looking()) $('hand').hidden = true;
+  // صغّر الورق لين تطلع الطاولة كلها بدون تمرير
+  for (let q = k; !phone && q > .56 && $('game').offsetHeight > innerHeight + 3;) { q -= .04; $('game').style.setProperty('--k', q.toFixed(2)); }
+  { // اللاعبين مجسمات حول الطاولة: مكان كل واحد قدام ورقه، واسمه لوحة فوقه
+    const B0 = $('board'), at = e => { let x = 0, y = 0; for (let q = e; q !== B0; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; } return [x + e.offsetWidth / 2 - B0.offsetWidth / 2, B0.offsetHeight - y - e.offsetHeight / 2, e.offsetWidth]; };
+    const w = want(), day = !['dawn', 'end', 'night'].includes(g.phase);
+    put($('names'), o.map(p => plate(p)).join(''));
+    Scene.seats(o.map((p, i) => { const [x, d, w0] = at(seatEl(p.id)); return { id: p.id, k: p.char, side: i < s ? -1 : i < n - s ? 0 : 1, x, d, w: w0, hand: p.hand, alive: p.alive, hot: w.seat ? (okSeat(p, w.seat) ? 'can' : 'no') : p.id === g.turn && p.alive && day ? 'now' : '', el: plateEl(p.id) }; }), side, g.turn === V.me ? null : g.phase === 'reveal' ? g.ask.target : g.turn, Object.fromEntries(g.players.map(p => [p.id, [...seatEl(p.id).querySelectorAll('.trs .slot')].map(e => at(e.querySelector('.pc') || e))])));
+  }
+  Scene.mood({ dark: dark ? 1 : 0, red: g.phase === 'consp' || g.phase === 'reveal' || (g.phase === 'end' && g.winner !== 'inn') ? 1 : 0 });
+  feed(); eyes();
+  const inp = $('msg'), mute = m.alive ? dark : g.phase !== 'end' && !g.words;
+  inp.disabled = mute; inp.placeholder = mute ? (m.alive ? 'محد يتكلم بالليل' : 'الميت ما يتكلم') : !m.alive && g.phase !== 'end' ? 'آخر ثلاث كلمات لك' : dark ? 'سوالف الخونة' : 'سولف مع الديرة';
+}
+
+async function grab(i) { // المؤامرة: يدك تمتد لورق اللي على يسارك وتسحب وحدة
+  if (grabbing) return; if (!D3) return send({ t: 'pick', i }); grabbing = true; const n0 = net; put($('ctC'), ''); Scene.cardGo('take', i); snd(.12, 1800, .2); setTimeout(() => snd(.16, 2900, .4), 380);
+  await wait(calm ? 0 : 1050); grabbing = false; if (V && V.g && net === n0) { if (!await send({ t: 'pick', i })) { Scene.cards(null); table(); } }
+}
+async function keep({ i, lost }) { // تكشف ورقتك الجديدة بيدك، وبعدها تنزل مكانها على الطاولة
+  const t = me().trials[i], sl = seatEl(V.me).querySelectorAll('.trs .slot'), card = sl[i] && sl[i].firstChild, n0 = net, bye = () => { keeping = false; if (V && V.g && net === n0) table(); };
+  if (!t || !t.role || !card) return bye(); const where = lost === i ? `بتكون بدال ورقتك رقم ${ar(i + 1)}` : `بتكون رقم ${ar(i + 1)} من اليمين، وراحت منك رقم ${ar(lost + 1)}`;
+  if (!D3) { await stage('جتك ورقة جديدة', [[TBACK, verdict(t.role, 'big'), where]]); return bye(); }
+  put($('ctT'), '<h2>ورقتك بيدك</h2><p>اقلبها وشف وش جاك…</p>'); await wait(calm ? 0 : 900); if (net !== n0) return;
+  Scene.cards({ key: 'keep', mode: 'keep', me: me().char, cards: null, i: 0, role: t.role, sel: null, els: null }); snd(.1, 2600, .3); await wait(calm ? 0 : 750); if (net !== n0) return;
+  const bad = t.role === 'tra'; if (bad) { snd(.6, 80, 2); gong(1, .7); }
+  put($('ctT'), `<h2 class="${bad ? 'big' : ''}">${bad ? 'جتك ورقة خائن!' : `جتك ورقة ${ROLES[t.role]}`}</h2><p>${where}. احفظ مكانها.</p>`); put($('ctB'), '<p>اضغط عشان تحطها على الطاولة</p>');
+  await Promise.race([wait(8000), wait(400).then(() => new Promise(q => addEventListener('pointerdown', q, { once: true })))]); if (net !== n0 || !V || !V.g) return;
+  const r = box(card); card.style.visibility = 'hidden'; if (r) { Scene.cards({ key: 'keep', rect: { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width } }); Scene.cardGo('land', 0, t.role); } snd(.1, 2400, .2);
+  document.body.classList.remove('focus'); $('court').hidden = true; await wait(calm ? 0 : 720); snd(.09, 1200, .4); card.style.visibility = ''; bye();
+}
+// ---------- الليل: الكل مغمض، والخونة ثم الشايب يفتحون ----------
+let shield = null, eyeWas = '', eyeLater;
+let viewT;
+function view3(st) { // وقت فتح العين نشوف الغرفة من تحت، وترجع الطاولة بعد ما تقفل الجفون
+  const open = st === 'red' || st === 'blue', off = () => { document.body.classList.remove('pickv'); Scene.mood({ pick: null }); };
+  clearTimeout(viewT); if (open) document.body.classList.add('pickv'); else if (st === 'shut' && document.body.classList.contains('pickv')) viewT = setTimeout(off, 1050); else off();
+}
+function eyes() {
+  const g = G(), dawn = g.phase === 'dawn', left = until - Date.now(), E = $('eyes'), living = g.players.filter(p => p.alive);
+  let st = !g.step || g.step === 'look' || g.eyes === 'dead' ? 'off' : g.eyes === 'mark' ? (g.step === 'shut' && left > 1700 ? 'red' : 'shut') : g.eyes;
+  clearTimeout(eyeLater); if (st === 'red' && g.eyes === 'mark') eyeLater = setTimeout(() => V && V.g && table(), left - 1650);
+  if (g.step !== 'eld') shield = null;
+  const key = st + g.step; if (key !== eyeWas) { if (st !== 'off') { snd(.6, 110, .9); if (st === 'red' || st === 'blue') $('eyeIn').scrollTop = 0; } eyeWas = key; }
+  E.className = st; E.setAttribute('aria-hidden', st === 'off'); $('eyeIn').inert = st !== 'red' && st !== 'blue';
+  view3(st); if (st === 'off') return;
+  const say = { close: [dawn ? 'طلع الفجر' : 'حلّ الليل', 'الكل يغمّض عيونه.'], tra: ['الخونة يفتحون عيونهم', dawn ? 'يتعرفون على بعض، ويختارون قدام مين يحطون القطة السوداء.' : 'يختارون ضحيتهم.'], shut: ['الخونة يغمضون', ''], eld: ['الشايب يفتح عينه', 'ويختار واحد يحميه.'], out: ['الكل يفتح عيونه', ''] }[g.step];
+  put($('eyeN'), `<h2>${say[0]}</h2><p>${say[1]}</p>`);
+  if (st === 'shut') return;
+  const mates = living.filter(p => p.traitor && p.id !== V.me), done = g.sure && g.sure[V.me], res = g.eyes === 'mark', go = $('eyeGo');
+  const trick = p => st === 'red' && !dawn && p.traitor;
+  const kc = (p, on, chip, off) => `<button class="kc ${on ? 'on' : ''} ${trick(p) ? 'dec' : ''}" data-kill="${p.id}" ${off || (trick(p) && !res && !p.canDecoy) ? 'disabled' : ''} aria-pressed="${!!on}"><span class="ic">${Art.icon(st === 'blue' ? 'eld' : dawn ? 'cat' : trick(p) ? 'mask' : 'kill')}</span><span class="pic">${Art.portrait(p.char)}</span><b>${esc(p.name)}</b>${trick(p) ? `<i>${p.canDecoy || res ? 'إيهام' : 'ما ينفع'}</i>` : ''}${chip ? `<em>${chip}</em>` : ''}</button>`;
+  let list = living, html;
+  if (st === 'blue') {
+    list = living.filter(p => p.id !== V.me);
+    html = '<h2>أنت الشايب</h2><p>الكل نايم. اضغط على واحد تحط قدامه الدرع الليلة، وما تقدر تحمي نفسك.</p>';
+    go.textContent = shield ? `احم ${pl(shield).name}` : 'اختر لاعب أول'; go.disabled = !shield;
+  } else if (res) {
+    list = living.filter(p => p.id === g.mark);
+    html = `<h2>${dawn ? 'القطة السوداء قدامه' : list[0].traitor ? 'الليلة إيهام' : 'ضحيتكم الليلة'}</h2><p>${g.split ? 'ما اتفقتوا، فطلع واحد من اختياراتكم عشوائي. ' : ''}${!dawn && list[0].traitor ? 'ما يموت. بيكشف ورقة كأنه نجا من اغتيال، ومحد يدري.' : g.split ? '' : 'تم الاختيار.'}</p>`;
+  } else {
+    html = `<h2>${dawn ? 'قدام مين تحطون القطة السوداء؟' : 'مين تغتالون الليلة؟'}</h2>${mates.length ? `<div class="mates">${mates.map(p => `<span>${esc(p.name)} خائن معك${g.sure[p.id] ? '، أكّد' : g.votes[p.id] ? '' : '، يفكر'}</span>`).join('')}</div><p>اضغط على واحد. إذا اختلفتوا، يطلع واحد من اختياراتكم عشوائي.${dawn ? '' : ' وإذا اخترتوا واحد منكم يصير إيهام: ما يموت، بس يكشف ورقة.'}</p>` : `<p>أنت الخائن الوحيد.${dawn ? ' تقدر تحطها قدام نفسك عشان تبعد الشبهة.' : ''}</p>`}`;
+    go.textContent = done ? 'ننتظر الباقين' : g.voted ? (dawn ? 'حط القطة قدامه' : pl(g.voted).traitor ? 'سوّوا الإيهام' : 'اغتالوه') : 'اختر لاعب أول'; go.disabled = done || !g.voted;
+  }
+  put($('eyeT'), `<div style="display:grid;gap:10px;justify-items:center">${html}</div>`);
+  // الباقين مجسمات حول الطاولة، وأنت ورقة تحت
+  const votes = p => st === 'red' && !res ? mates.filter(q => g.votes[q.id] === p.id).map(q => esc(q.name)).join('، ') : '', on = p => res ? g.mark === p.id : st === 'blue' ? shield === p.id : g.voted === p.id, mine = living.find(p => p.id === V.me);
+  put($('eyeK'), mine && list.includes(mine) && (dawn || mine.canDecoy || res) ? kc(mine, on(mine), votes(mine) && `اختارك ${votes(mine)}`, res || done) : '');
+  put($('eyeP'), living.filter(p => p.id !== V.me).map(p => { const t = st === 'red' && p.traitor, no = t && !dawn && !res && !p.canDecoy; return `<button class="np ${on(p) ? 'on' : no ? 'no' : ''} ${t ? 'mate' : ''}" data-kill="${p.id}" ${res || done || no ? 'disabled' : ''} aria-pressed="${on(p)}"><span class="nm"><b>${esc(p.name)}</b>${t ? `<em>${dawn || res ? 'معك' : no ? 'ما ينفع' : 'إيهام'}</em>` : ''}</span>${votes(p) ? `<span class="tg">اختاره ${votes(p)}</span>` : ''}</button>`; }).join(''));
+  const picked = living.find(on); $('eyes').classList.toggle('sh', !!(picked && !dawn && picked.traitor && st === 'red'));
+  go.hidden = res; const whisper = st === 'red' && !res && mates.some(p => !p.bot); $('eyeC').hidden = !whisper;
+  const els = new Map([...$('eyeP').children].map(e => [e.dataset.kill, e]));
+  Scene.mood({ pick: { kind: st === 'blue' ? 'shield' : dawn ? 'cat' : picked && picked.traitor ? 'mask' : 'kill', id: picked ? picked.id : null, me: !!picked && picked.id === V.me, mine: me().char, mates: st === 'red' ? mates.map(p => p.id) : [], els, top: $('eyeT').getBoundingClientRect().bottom, bot: $('eyeK').getBoundingClientRect().top } });
+  if (whisper) put($('eyeM'), V.chat.filter(c => c.ch === 'tra').slice(-3).map(c => `<p><b>${esc(c.name)}:</b> ${esc(c.text)}</p>`).join(''));
+}
+$('eyeGo').onclick = () => { snd(.12, 700, .4); G().eyes === 'blue' ? send({ t: 'guard', to: shield }) : send({ t: 'sure' }); };
+$('eyeF').onsubmit = async e => { e.preventDefault(); const t = $('eyeI').value.trim(); if (t && await send({ t: 'say', text: t })) $('eyeI').value = ''; };
+
+// ---------- حركة الورق وصوته ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let ac, quiet = mem.get('quiet') === true;
+function snd(len = .09, freq = 2400, vol = .16, at = 0) { // خشخشة ورق
+  if (quiet) return;
+  try {
+    ac = ac || new AudioContext(); const n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2 * Math.min(1, i / 60);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .7; v.gain.value = vol;
+    s.connect(f).connect(v).connect(ac.destination); s.start(ac.currentTime + at / 1000);
+  } catch {}
+}
+const box = el => { const r = el && el.getBoundingClientRect(); return r && r.width ? r : null; };
+const seatEl = id => document.querySelector(`.seat[data-p="${id}"]`);
+const mid = (r, w) => ({ left: r.left + r.width / 2 - w / 2, top: r.top + r.height / 2 - w * .7, width: w, height: w * 1.4 });
+function fly(html, path, { delay = 0, time = 620, spin = 8, hide, done, flip } = {}) { // path: مستطيلات يمر عليها، وآخرها مكانه
+  if (path.some(r => !r)) return;
+  if (hide) hide.style.visibility = 'hidden';
+  const z = path[path.length - 1], el = document.createElement('div'); el.innerHTML = html;
+  el.style.cssText = `left:${z.left}px;top:${z.top}px;width:${z.width}px;height:${z.height}px;transform-origin:0 0`; el.firstChild.style.fontSize = z.width / 10 + 'px';
+  const at = (r, lift = 0, sc = 1, rot = 0) => `translate(${r.left - z.left - r.width * (sc - 1) / 2}px,${r.top - z.top - lift - r.height * (sc - 1) / 2}px) rotate(${rot}deg) scale(${r.width / z.width * sc})`;
+  const f = [{ transform: at(path[0]) }];
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i], w = (a.width + b.width) / 2;
+    f.push({ transform: at({ left: (a.left + b.left) / 2, top: (a.top + b.top) / 2, width: w, height: w * 1.4 }, 30, 1.15, spin * (i % 2 ? 1 : -1)) });
+    f.push({ transform: at(b) }); if (i < path.length - 1) f.push({ transform: at(b) });
+  }
+  $('fx').append(el); snd(.1, 2600, .13, delay);
+  if (flip) { el.style.perspective = '700px'; el.firstChild.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(0)', offset: .2 }, { transform: 'rotateY(180deg)', offset: .5 }, { transform: 'rotateY(180deg)' }], { duration: time * (path.length - 1), delay, fill: 'both', easing: 'ease-in-out' }); snd(.07, 3400, .22, delay + time * .8); }
+  const an = el.animate(f, { duration: time * (path.length - 1), delay, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'both' });
+  const end = () => { el.remove(); if (hide) hide.style.visibility = ''; if (done) done(); };
+  an.onfinish = end; an.oncancel = end;
+}
+async function stage(title, items, sub) { // items: [ظهر، وجه، اسم]
+  const el = document.createElement('div'); el.className = 'stage';
+  el.innerHTML = `<h2>${title}</h2><div class="rowc">${items.map(([b, f, n]) => `<figure><div class="flip">${b}${f}</div>${n ? `<span>${n}</span>` : ''}</figure>`).join('')}</div>${sub ? `<p>${sub}</p>` : ''}`;
+  $('fx').append(el); snd(.18, 1500, .2); snd(.9, 70, 1.1); Scene.jolt();
+  if (!calm) el.animate([{ opacity: 0 }, { opacity: 1 }], 200);
+  el.querySelectorAll('.flip').forEach(c => c.animate([{ transform: 'translateY(60px) scale(.5) rotateY(0)' }, { transform: 'none', offset: .35 }, { transform: 'none', offset: .55 }, { transform: 'scale(1.12) rotateY(90deg)', offset: .77 }, { transform: 'rotateY(180deg)' }], { duration: calm ? 1 : 1100, fill: 'both', easing: 'ease-in-out' }));
+  setTimeout(() => snd(.07, 3400, .26), 800);
+  await wait(sub ? 4200 : 2100); el.remove();
+}
+// ---------- القتل: بندقية بالمحاكمة، وطلقات من بعيد بالليل. اضغط عشان تتخطى ----------
+function bang(vol = 1, far) { // صوت طلقة: ضربة ودوي وصدى
+  if (quiet) return;
+  try {
+    ac = ac || new AudioContext(); const t = ac.currentTime, n = ac.sampleRate * 1.6 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const x = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * (Math.exp(-x * (far ? 9 : 26)) + .16 * Math.exp(-x * 3.2)); }
+    for (const [dl, g, f] of far ? [[0, 1, 1500], [.31, .42, 800], [.72, .24, 520], [1.2, .12, 380]] : [[0, 1, 7000], [.16, .3, 1300], [.42, .16, 700]]) { const s = ac.createBufferSource(), q = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = b; q.type = 'lowpass'; q.frequency.value = f; v.gain.value = vol * g * (far ? .9 : 1.1); s.connect(q).connect(v).connect(ac.destination); s.start(t + dl); }
+    const o = ac.createOscillator(), v = ac.createGain(); o.frequency.setValueAtTime(far ? 110 : 150, t); o.frequency.exponentialRampToValueAtTime(34, t + .28); v.gain.setValueAtTime(vol * (far ? .5 : 1), t); v.gain.exponentialRampToValueAtTime(.001, t + .4); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + .42);
+  } catch {}
+}
+function gong(len, vol) { // دوي واطي وقت كشف الخائن
+  if (quiet) return;
+  try { ac = ac || new AudioContext(); const t = ac.currentTime; for (const [f, g] of [[58, 1], [87.5, .5], [131, .25]]) { const o = ac.createOscillator(), v = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(vol * g * .7, t); v.gain.exponentialRampToValueAtTime(.001, t + len * 2.4); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len * 2.5); } } catch {}
+}
+function bark(at = 0) { // كلب بعيد
+  if (quiet) return; try { ac = ac || new AudioContext(); for (const k of [0, .24, .62]) { const t = ac.currentTime + at / 1000 + k, o = ac.createOscillator(), f = ac.createBiquadFilter(), v = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(430, t); o.frequency.exponentialRampToValueAtTime(190, t + .11); f.type = 'bandpass'; f.frequency.value = 760; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.05, t + .015); v.gain.exponentialRampToValueAtTime(.0005, t + .14); o.connect(f).connect(v).connect(ac.destination); o.start(t); o.stop(t + .16); } } catch {}
+}
+const cock = () => { snd(.04, 3600, .7); setTimeout(() => snd(.05, 2300, .8), 130); };
+async function cine(run) { // مشهد كامل الشاشة: عنوان، وتوقيتات، وتخطي
+  if (!Scene.ok) return; const n0 = net, el = document.createElement('div'), late = []; let quit, off = false; const skip = new Promise(r => (quit = () => { off = true; r(); }));
+  document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.body.classList.add('cine'); Scene.cards(null); el.className = 'film'; el.innerHTML = '<h2></h2><i></i>'; $('fx').append(el);
+  const cap = (t, c = '') => { const h = el.firstChild, x = h.cloneNode(); x.textContent = t; x.className = c; h.replaceWith(x); }, at = (ms, f) => late.push(setTimeout(() => off || f(), calm ? ms * .4 : ms)), veil = c => (el.lastChild.className = c), arm = setTimeout(() => addEventListener('pointerdown', quit), 900);
+  await run({ cap, at, veil, el, skip, done: ms => Promise.race([wait(calm ? ms * .4 : ms), skip]), hold: () => { clearTimeout(arm); removeEventListener('pointerdown', quit); }, free: () => addEventListener('pointerdown', quit), gone: () => off || net !== n0 });
+  off = true; clearTimeout(arm); removeEventListener('pointerdown', quit); late.forEach(clearTimeout); el.remove(); Scene.gun(null); Scene.village(null); Scene.exec(null); document.body.classList.remove('aim'); if (net === n0) Scene.mood({ focus: null }); document.body.classList.remove('cine');
+}
+const flash = el => { const f = document.createElement('b'); f.className = 'bang'; el.append(f); setTimeout(() => f.remove(), 500); };
+const shoot = (by, L) => cine(async c => { // اللي حط الاتهام الأخير يقتل المتهم، والمربوط معه يوقف جنبه
+  const sMe = by.id === V.me, iMe = L.findIndex(p => p.id === V.me), two = L.length > 1, names = L.map(p => p.id === V.me ? 'أنت' : p.name).join(' و'), crowd = V.g.players.filter(p => p.alive && p.id !== by.id && p.id !== V.me && !L.some(q => q.id === p.id)).map(p => p.char);
+  const fire = i => { Scene.execFire(i); bang(1.15); flash(c.el); setTimeout(() => snd(.32, 100, 1.9), 660); }, start = o => { Scene.exec({ by: by.char, vs: L.map(p => p.char), crowd, me: iMe, ...o }); c.veil('open'); snd(2, 230, .22); };
+  if (sMe) { // أنت القاتل: صوّب بالماوس واضغط
+    start({ view: 'mine' }); c.hold(); document.body.classList.add('aim'); c.at(300, cock); c.cap(two ? `${names} مربوطين مع بعض. صوّب وأطلق` : `صوّب على ${names} وأطلق`, 'soft'); await wait(calm ? 200 : 950);
+    for (let i = 0; i < L.length; i++) { Scene.execAim(i); await Promise.race([wait(8000), new Promise(r => addEventListener('pointerdown', r, { once: true }))]); if (c.gone()) break; fire(i); c.cap(''); if (i < L.length - 1) { await wait(calm ? 200 : 900); cock(); Scene.execAim(i + 1); c.cap(`باقي ${L[i + 1].name}`, 'soft'); await wait(calm ? 100 : 450); } }
+    document.body.classList.remove('aim'); if (c.gone()) return; c.at(800, () => c.cap(two ? `قتلت ${names}` : `قتلت ${L[0].name}`)); c.at(700, c.free); c.at(2700, () => c.veil('on')); return c.done(3100);
+  }
+  if (iMe >= 0) { // أنت المتهم، أو مربوط معه
+    const o = [...L.keys()].filter(i => i !== iMe).concat(iMe); start({ view: 'me', aim: o[0] }); c.cap(two ? `أنت مربوط مع ${L[o[0]].name}… تموتون مع بعض` : `${by.name} رفع البندقية عليك`, 'soft'); c.at(1500, cock);
+    let t = 3000; if (two) { c.at(t, () => { fire(o[0]); c.cap(''); }); c.at(t + 900, () => { Scene.execAim(iMe); cock(); c.cap('جا دورك', 'soft'); }); t += 2300; }
+    c.at(t, () => { fire(iMe); c.cap(''); }); c.at(t + 950, () => c.veil('red')); c.at(t + 1300, () => c.cap(`قتلك ${by.name}`)); return c.done(t + 3100);
+  }
+  // تتفرج: من بين الجمهور، بعدها وجه القاتل، بعدها من ورا كتفه
+  start({ view: 'wide', raise: 900 }); c.cap(two ? `${names} مربوطين مع بعض… يموتون مع بعض` : `${by.name} رفع البندقية على ${names}`, 'soft'); c.at(1700, cock); c.at(2700, () => { Scene.execView('close'); c.cap(''); }); c.at(3900, () => Scene.execView('over'));
+  let t = 4800; c.at(t, () => fire(0)); if (two) { c.at(t + 850, () => { Scene.execAim(1); cock(); }); t += 1700; c.at(t, () => fire(1)); }
+  c.at(t + 1250, () => { Scene.execView('wide'); c.cap(`${by.name} قتل ${names}`); }); c.at(t + 3500, () => c.veil('on')); return c.done(t + 3900);
+});
+const collapse = p => cine(async c => { // مات بدون قاتل: مربوط مع غيره، أو كشف نفسه
+  const mine = p.id === V.me; Scene.look(p.id, mine); Scene.gun({ shooter: null, victim: null, fall: mine ? 'me' : p.id }); for (const t of [200, 700, 1300]) c.at(t, () => snd(.18, 60, 1.5)); c.at(1800, () => { Scene.fire(); snd(.5, 90, 1.4); if (mine) c.veil('on'); }); c.at(2300, () => c.cap(mine ? 'متّ' : `مات ${p.name}`)); return c.done(4000);
+});
+const raid = (e, p, mates = []) => cine(async c => { // بعد ما الكل قرر: القرية من بعيد، والصوت يقول لك وش صار
+  const mine = p.id === V.me, one = e.k === 'one', many = e.k === 'many', S = w => () => { Scene.vshot(w); bang(w === 'out' ? .8 : .65, true); };
+  Scene.village({ k: e.k }); c.veil('open'); snd(2.6, 260, .35); bark(900);
+  if (one) { c.at(2700, S('out')); c.at(3500, () => bark()); c.at(4300, () => c.cap((mine ? 'طلقة وحدة… وكانت لك' : `طلقة وحدة… انقتل ${p.name}`) + (mates.length ? `، ومات معه ${mates.map(q => q.id === V.me ? 'أنت' : q.name).join(' و')} المربوط فيه` : ''))); c.at(6500, () => c.veil('on')); return c.done(6900); }
+  if (many) { [[2500, 'out'], [3050, 'in'], [3330, 'out'], [3900, 'roof'], [4120, 'in'], [4300, 'out'], [5000, 'in']].forEach(([t, w]) => c.at(t, S(w))); c.at(5700, () => c.cap(e.how === 'weapon' ? (mine ? 'رديت عليهم بسلاحك ونجيت' : `${p.name} رد عليهم بسلاحه ونجا`) : mine ? 'تبادل إطلاق نار… الشايب حماك' : `تبادل إطلاق نار… الشايب حمى ${p.name}`, 'ok')); c.at(8000, () => c.veil('on')); return c.done(8400); }
+  c.at(2500, () => { snd(.12, 240, 1.2); setTimeout(() => snd(.12, 230, 1.2), 260); setTimeout(() => snd(.14, 220, 1.3), 520); }); c.at(3500, () => bark()); c.at(4000, () => c.cap(mine ? 'دقوا بابك وما لقوك' : `دقوا باب ${p.name} وما لقوه`, 'ok')); c.at(5900, () => c.veil('on')); return c.done(6300);
+});
+function bubble(st, text) {
+  const r = box(st), el = document.createElement('div'); el.className = 'bub'; el.textContent = text; $('fx').append(el);
+  const w = el.offsetWidth / 2 + 8; el.style.left = Math.max(w, Math.min(innerWidth - w, r.left + r.width / 2)) + 'px'; el.style.top = Math.max(40, r.top + 6) + 'px'; setTimeout(() => el.remove(), 2300);
+}
+let seenFx = 0, lastFrom = null, drawFrom = null;
+const CARDS_OF = el => G().hand.find(c => c.id === +el.dataset.card).k;
+function moves(old, evs, at) { // بعد ما ارتسمت الطاولة الجديدة: طيّر الورق من مكانه القديم
+  if (calm) return;
+  Scene.ok && Scene.sync(evs.some(e => ['draw', 'play', 'swap'].includes(e.t)));
+  let busyTill = 0, lastDraw = null; const until1 = ms => (busyTill = Math.max(busyTill, ms)), doing = (id, ms) => { document.body.classList.add('acting'); const e = plateEl(id); setTimeout(() => { const e = plateEl(id); e && e.classList.add('act'); }, d); setTimeout(() => { const e = plateEl(id); e && e.classList.remove('act'); }, d + ms); };
+  const ctr = r => [r.left + r.width / 2, r.top + r.height / 2], nm = id => id === V.me ? 'عليك' : 'على ' + pl(id).name;
+  const burn = box(document.querySelector('#burnp .face')), deck = box(document.querySelector('#deckp .face')), played = new Set(); let d = 0;
+  const mineNew = G().hand.filter(c => !old.g.hand.some(x => x.id === c.id)).map(c => H.get(c.id));
+  const from = id => id === V.me ? lastFrom || mid(box($('dock')), 90) : id ? Scene.ok && Scene.hand(id) || mid(box(plateEl(id)) || box(seatEl(id)), 34) : mid(box($('C')), 80);
+  let sv = null; const ask = G().phase === 'reveal' && G().ask && G().ask.then !== 'consp' ? G().ask.target : null, slam = (to, t) => setTimeout(() => { // السابعة نزلت
+    if (!V || !V.g) return; snd(.3, 80, 2.2); snd(.1, 1700, .6); $('board').animate([{ translate: '0 0' }, { translate: '-7px 5px' }, { translate: '7px -4px' }, { translate: '-4px 3px' }, { translate: '0 0' }], 300); if (to === V.me) toast('سبع اتهامات عليك!'); else { const p = plateEl(to); if (p) { p.classList.add('hit'); setTimeout(() => p.classList.remove('hit'), 900); bubble(p, 'سبع اتهامات!'); } }
+  }, t);
+  for (const e of evs) {
+    if (e.t === 'draw') {
+      const mine = e.by === V.me ? mineNew.shift() : null;
+      if (e.by === V.me && !mine) continue;
+      if (mine) {
+        const k = CARDS_OF(mine), big = Math.min(130, innerWidth * .28), b = box($('board')), show = { left: b.left + b.width / 2 - big / 2, top: Math.min(innerHeight - big * 2.2, b.top + b.height * .5), width: big, height: big * 1.4 };
+        fly(`<div class="flip">${BACK}${face(k, 'big')}</div>`, [drawFrom || deck, show, mid(box(mine), mine.offsetWidth)], { delay: d, time: 560, spin: 4, hide: mine, flip: true }); drawFrom = null; d += 420;
+      } else { // يمد يده للسحابات، وترجع الورقة ليده
+        if (lastDraw !== e.by) { const n = evs.filter(x => x.t === 'draw' && x.by === e.by).length, ms = 1250 + (n - 1) * 170; lastDraw = e.by; if (Scene.ok && deck) Scene.act(e.by, ...ctr(deck), 'draw', d, ms, n); doing(e.by, ms); say(e.by, n > 1 ? `يسحب ${n === 2 ? 'ورقتين' : ar(n) + ' أوراق'}` : 'يسحب ورقة', d); d += 380; }
+        fly(BACK, [deck, from(e.by)], { delay: d, time: 760, spin: 10 }); until1(d + 800); d += 170;
+      }
+    } else if (e.t === 'skip') { const id = e.to; setTimeout(() => { snd(.7, 900, .25); const p = V && V.g && (id === V.me ? seatEl(id) : plateEl(id)); p && bubble(p, id === V.me ? 'راح عليك الدور' : 'راح عليه الدور'); }, d); until1(d + 900);
+    } else if (e.t === 'play' && CARDS[e.k].c !== 'red') {
+      played.add(e.c); d = tell(e, d, { old, at, played, burn, from, mineNew, slam, ask, doing }); until1(d);
+    } else if (e.t === 'play') {
+      played.add(e.c); const el = document.querySelector(`[data-c="${e.c}"]`), st = seatEl(e.to), f = from(e.by);
+      const jolt = () => { snd(.06, 900, .3); const s = seatEl(e.to); if (s) s.animate([{ transform: 'none' }, { transform: 'translate(3px,2px)' }, { transform: 'translate(-3px,0)' }, { transform: 'none' }], 220); };
+      if (!el && ask === e.to && CARDS[e.k].c === 'red') sv = { to: e.to, pile: mid(box(st), 74) };
+      if (e.by && e.by !== V.me && f) { // يرفع الورقة قدامه عشان تشوفها، ثم يرميها على اللاعب
+        const goal = el ? box(el) : sv ? sv.pile : mid(box(st), 84), W = Math.min(92, innerWidth * .19), [x0, y0] = ctr(f), [x1, y1] = ctr(goal), k = .24, sx = Math.max(W / 2 + 6, Math.min(innerWidth - W / 2 - 6, x0 + (x1 - x0) * k)), sy = Math.max(W * .7 + 50, y0 + (y1 - y0) * k), show = { left: sx - W / 2, top: sy - W * .7, width: W, height: W * 1.4 };
+        const path = el ? [f, show, goal] : [f, show, goal, ...(sv ? [goal] : []), ...(e.to2 ? [mid(box(seatEl(e.to2)), 84)] : []), burn], time = 620, all = time * (path.length - 1);
+        if (Scene.ok) Scene.act(e.by, x1, y1, 'play', d, 1500); doing(e.by, all);
+        setTimeout(() => { const s = plateEl(e.to); s && s.classList.add('hit'); setTimeout(() => { const s = plateEl(e.to); s && s.classList.remove('hit'); }, 500); }, d + time * 2);
+        if (sv) slam(e.to, sv.at = d + time * 2);
+        fly(face(e.k, el ? '' : 'big'), path, { delay: d, time, spin: 6, hide: el, done: el ? jolt : null }); until1(d + all + 150); d += all - 200;
+      } else if (el) fly(face(e.k), [f, box(el)], { delay: d, hide: el, done: jolt });
+      else if (sv) { slam(e.to, sv.at = d + 520); fly(face(e.k, 'big'), [f, sv.pile, sv.pile, burn], { delay: d, time: 520 }); until1(d + 1700); }
+      else { const w = 96, p = [f, mid(box(st), w)]; if (e.to2) p.push(mid(box(seatEl(e.to2)), w)); p.push(burn); fly(face(e.k, 'big'), p, { delay: d }); }
+      d += 200;
+    } else if (e.t === 'arrange') {
+      const st = seatEl(e.by), sl = st ? st.querySelectorAll('.trs .slot') : []; if (!sl[e.to]) continue;
+      if (e.by !== V.me && Scene.ok) { Scene.act(e.by, ...ctr(box(sl[e.to].firstChild)), 'play', d, 1100); until1(d + 950); }
+      if (e.by !== V.me) fly(sl[e.to].innerHTML, [box(sl[e.from].firstChild), box(sl[e.to].firstChild)], { delay: d, time: 850, spin: 5, hide: sl[e.to].firstChild });
+      bubble(plateEl(e.by) || st, e.by === V.me ? 'الكل شاف إنك حركت ورقة' : 'غيّر مكان ورقة');
+    } else if (e.t === 'swap') D3 || e.to.forEach(([a, b], i) => b !== V.me && fly(TBACK, [mid(box(seatEl(a)), 44), mid(box(seatEl(b)), 44)], { delay: d + i * 70, time: 800 }));
+  }
+  // ورق تغيّر مكانه (الناقة)، أو انحرق من قدام لاعب
+  let j = 0;
+  for (const [id, was] of at) {
+    if (played.has(+id)) continue; const el = document.querySelector(`[data-c="${id}"]`);
+    if (!el && sv && was.p === sv.to && CARDS[was.k].c === 'red') { const a = j * 1.1, q = { ...sv.pile, left: sv.pile.left + Math.cos(a) * 16, top: sv.pile.top + Math.sin(a) * 9 }, t = sv.at + 90 + 45 * j++; fly(face(was.k), [was.r, q, q, burn], { delay: t, time: 360, spin: 9 }); until1(t + 1080 + 250); }
+    else if (!el) { const t = d + 60 * j++; fly(face(was.k), [was.r, burn], { delay: t, spin: 14 }); until1(t + 700); }
+    else if (el.closest('.seat').dataset.p !== was.p) fly(face(was.k), [was.r, box(el)], { delay: d + 60 * j++, hide: el });
+  }
+  lastFrom = null; if (busyTill) setTimeout(() => document.body.classList.remove('acting'), busyTill); return busyTill;
+}
+// ---------- مشهد الورقة: تطلع بالنص، وتشوف وش سوت ومن مين لمين ----------
+function tell(e, d, { old, at, played, burn, from, mineNew, slam, ask, doing }) {
+  const I = V.me, by = e.by, t = e.to, t2 = e.to2, k = e.k, name = id => pl(id).name, was = id => old.g.players.find(p => p.id === id), T = t === I, Y = t2 === I, B = by === I;
+  const b = box($('board')), W = Math.max(90, Math.min(140, innerHeight * .165)), show = { left: b.left + b.width / 2 - W / 2, top: b.top + b.height * .47 - W * .7, width: W, height: W * 1.4 }, cx = show.left + W / 2, cy = show.top + W * .7;
+  const el = document.querySelector(`[data-c="${e.c}"]`), goal = el ? box(el) : burn, t0 = d, E = d + 1250; let X = 700, sub = '', tags = [], wires = [];
+  const gone = [...at].filter(([id, w]) => w.p === t && !played.has(+id) && +id !== e.c), lost = gone.filter(([id]) => !document.querySelector(`[data-c="${id}"]`));
+  const node = id => id === I ? seatEl(id).querySelector('.who') || seatEl(id) : plateEl(id), num = (id, n) => { const m = id !== I && plateEl(id); if (!m) return; let q = m.querySelector('em'); if (!q) { q = document.createElement('em'); m.querySelector('.nm').append(q); } q.textContent = ar(n); q.style.display = n ? '' : 'none'; };
+  const J = (ms, f) => setTimeout(() => box$.isConnected && V && V.g && f(), ms), near = (i, n, w = 62, dy = W * .98) => ({ left: cx - w / 2 + (i - (n - 1) / 2) * Math.min(w * .7, 380 / n), top: cy + dy - w * .7, width: w, height: w * 1.4 });
+  const box$ = document.createElement('div'); box$.className = 'tell ' + CARDS[k].c;
+  const pack = n => T ? handWas.filter(h => h.r).slice(0, n) : Array.from({ length: n }, (_, i) => { const r = mid(from(t), 46); return { k: null, r: { ...r, left: r.left + i * 5 - n * 2.5 } }; });
+  if (k === 'rob' && t2) {
+    const n = was(t).hand, n2 = was(t2).hand, gap = Math.min(300, 1700 / n), L = pack(n), got = Y ? mineNew.splice(0, n) : [];
+    sub = `${B ? 'أخذت' : `${name(by)} أخذ`} كل ورق ${T ? 'يدك' : name(t)} (${cardsN(n)}) وعطاه ${Y ? 'لك' : name(t2)}`.replace(B ? 'وعطاه' : '\0', 'وعطيته');
+    tags = [[t, T ? 'انسرق ورقك' : 'انسرق ورقه', 'bad'], [t2, Y ? 'الورق جاك' : 'الورق راح له', 'good']]; wires = [[t, t2]]; num(t, n); num(t2, n2);
+    L.forEach((c, i) => { const m = got[i], z = m ? mid(box(m) || from(t2), m.offsetWidth || 60) : mid(from(t2), 46), s = E + i * gap;
+      fly(m ? `<div class="flip">${BACK}${face(CARDS_OF(m), 'big')}</div>` : c.k ? face(c.k, 'big') : BACK, [c.r, near(i, n, 74), z], { delay: s, time: 560, spin: 7, hide: m, flip: !!m }); J(s + 120, () => num(t, n - i - 1)); J(s + 1080, () => { num(t2, n2 + i + 1); snd(.05, 1100, .3); }); });
+    X = (n - 1) * gap + 1200;
+  } else if (k === 'arson') {
+    const n = was(t).hand, L = pack(n); sub = `${B ? 'حرقت' : `${name(by)} حرق`} كل ورق ${T ? 'يدك' : name(t)} (${cardsN(n)})`; tags = [[t, T ? 'انحرق ورقك' : 'انحرق ورقه', 'bad']]; wires = [[t, 0]]; num(t, n);
+    L.forEach((c, i) => { const q = near(i, n, 74), s = E + i * 90, h = c.k ? face(c.k, 'big') : BACK; fly(h, [c.r, q], { delay: s, time: 560, spin: 7, done: () => box$.isConnected && V && ash(h, q, 250 + (n - i) * 40) }); J(s + 100, () => num(t, n - i - 1)); }); J(E + 900, () => { snd(1.5, 420, .5); snd(1.1, 1900, .16); });
+    X = n * 90 + 1900;
+  } else if (k === 'alibi' || k === 'pardon') {
+    const a = was(t).points, z = pl(t).points;
+    sub = k === 'alibi' ? `${B ? 'شلت' : `${name(by)} شال`} ${a - z === 1 ? 'تهمة' : a - z === 2 ? 'تهمتين' : `${ar(a - z)} اتهامات`} ${T ? 'عنك' : `عن ${name(t)}`}. كانت ${ar(a)}، ${z ? `وصارت ${ar(z)}` : 'وما بقى شي'}` : `${B ? 'شلت' : `${name(by)} شال`} «${lost.length ? CARDS[lost[0][1].k].n : 'الورقة الزرقاء'}» من ${T ? 'قدامك' : `قدام ${name(t)}`}`;
+    tags = [[t, k === 'alibi' ? 'خفّت التهم' : 'انشالت ورقته', 'good']]; wires = [[t, 0]];
+    lost.forEach(([id, w], i) => { played.add(+id); const q = near(i, lost.length, 78); fly(face(w.k, 'big'), [w.r, q, q, burn], { delay: E + i * 110, time: 480, spin: 7 }); }); X = 1500 + lost.length * 110;
+  } else if (k === 'camel' && t2) {
+    sub = `${B ? 'نقلت' : `${name(by)} نقل`} كل اللي ${T ? 'قدامك' : `قدام ${name(t)}`} (${cardsN(gone.length)}) إلى ${Y ? 'قدامك' : `قدام ${name(t2)}`}`; tags = [[t, T ? 'فضى مكانك' : 'فضى مكانه', 'good'], [t2, Y ? 'الحمل عليك' : 'الحمل عليه', 'bad']]; wires = [[t, t2]];
+    const n = gone.length, gap = Math.min(260, 1500 / n), pile = mid(box(seatEl(t2)), 60);
+    gone.forEach(([id, w], i) => { played.add(+id); const m = document.querySelector(`[data-c="${id}"]`), q = near(i, n, 74); fly(face(w.k, m ? '' : 'big'), m ? [w.r, q, box(m)] : [w.r, q, pile, burn], { delay: E + i * gap, time: 560, spin: 6, hide: m }); }); X = (n - 1) * gap + 1250; if (ask === t2) slam(t2, E + X);
+  } else {
+    const mate = k === 'link' && el && V.g.players.find(p => p.id !== t && p.alive && p.front.some(c => c.k === 'link'));
+    if (k === 'link') { sub = !el ? `اجتمع الرباطين عند ${T ? 'ك' : name(t)} وانحرقوا`.replace('عند ك', 'عندك') : mate ? `${T ? 'أنت' : name(t)} و${mate.id === I ? 'أنت' : name(mate.id)} مربوطين: إذا مات واحد مات الثاني` : `${T ? 'انربطت' : `انربط ${name(t)}`}، وباقي الرباط الثاني عشان يكتمل`; tags = mate ? [[t, 'مربوط', 'bad'], [mate.id, 'مربوط', 'bad']] : [[t, el ? 'نص الرباط' : 'انفك الرباط', el ? 'bad' : 'good']]; wires = mate ? [[t, mate.id]] : [[0, t]]; }
+    else { const Q = { wind: [`${T ? 'يفوتك دورك' : `${name(t)} يفوته دوره`} الجاي`, 'يفوته الدور', 'bad'], fort: [`محد يقدر يحط تهم على ${T ? 'ك' : name(t)}`.replace('على ك', 'عليك'), 'محمي من التهم', 'good'], weapon: [`${T ? 'أنت ما تنغتال' : `${name(t)} ما ينغتال`} بالليل`, 'محمي بالليل', 'good'], cat: [`إذا طلعت المؤامرة تنكشف ورقة من ${T ? 'عندك' : name(t)}`, 'عنده القطة', 'bad'] }[k] || ['', '', '']; sub = Q[0]; tags = [[t, T ? { wind: 'يفوتك الدور', cat: 'عندك القطة' }[k] || Q[1] : Q[1], Q[2]]]; wires = [[0, t]]; if (k === 'wind' && pl(t).char === 'ghost') { sub = `${T ? 'أنت' : name(t)} ما تأثر عليه الريح`.replace('أنت ما تأثر عليه', 'ما تأثر عليك'); tags = [[t, 'ما تأثر', 'good']]; } }
+    X = 1500;
+  }
+  const end = E + X, f = from(by) || mid(b, 60), head = !by ? CARDS[k].n : `${B ? 'لعبت' : `${name(by)} لعب`} «${CARDS[k].n}»`;
+  box$.innerHTML = `<svg></svg><div class="cd" style="left:${show.left}px;top:${show.top}px;width:${W}px;height:${W * 1.4}px;font-size:${W / 10}px">${face(k, 'big')}</div><div class="cap" style="top:${Math.max(6, b.top + 2)}px;left:${cx}px"><b>${esc(head)}</b><span>${esc(sub)}</span></div>`;
+  $('fx').append(box$); const cd = box$.querySelector('.cd'), cap = box$.querySelector('.cap'), hold = [cd, cap]; cd.firstChild.style.fontSize = W / 10 + 'px'; cd.style.visibility = 'hidden';
+  box$.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: t0, fill: 'both' });
+  if (by && !B) { if (Scene.ok) Scene.act(by, cx, cy, 'play', t0, 1500); doing(by, 1500); }
+  fly(face(k, 'big'), [f, show], { delay: t0, time: 640, spin: 6, done: () => { cd.style.visibility = ''; } }); if (el) el.style.visibility = 'hidden';
+  J(t0 + 660, () => { // مين المقصود
+    const at3 = id => { if (!id) return [cx, cy]; const r = box(node(id)); return r ? [r.left + r.width / 2, id === I ? r.top + 26 : r.top + r.height / 2] : [cx, cy]; };
+    for (const [id, text, c] of tags) { const r = box(node(id)); if (!r) continue; const g = document.createElement('div'); g.className = 'mk ' + c; g.textContent = text; box$.append(g); const w = g.offsetWidth / 2 + 6; g.style.left = Math.max(w, Math.min(innerWidth - w, r.left + r.width / 2)) + 'px'; g.style.top = (id === I ? r.top - 14 : r.bottom + 4) + 'px'; if (id !== I) node(id).classList.add(c === 'bad' ? 'hit' : 'act'); }
+    box$.querySelector('svg').innerHTML = wires.map(([a, z]) => { const [x0, y0] = at3(a), [x1, y1] = at3(z), v = a && z; return `<path class="${CARDS[k].c}" d="M${x0} ${y0}${v ? ` Q${cx} ${cy + W * .9}` : ' L'} ${x1} ${y1}"/>`; }).join('');
+    snd(.09, 700, .4);
+  });
+  J(end, () => { for (const [id] of tags) { const m = id !== I && plateEl(id); m && m.classList.remove('hit', 'act'); } cd.remove(); fly(face(k, el ? '' : 'big'), [show, goal], { time: 460, spin: 5, hide: el, done: el ? () => snd(.06, 900, .3) : null }); box$.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'both' }).onfinish = () => box$.remove(); });
+  return end + 520;
+}
+function ash(html, r, wait0) { // ورقة تحترق
+  const el = document.createElement('div'); el.className = 'ash'; el.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--w:${wait0}ms`; el.innerHTML = `<div class="ab">${html}</div>${'<i></i>'.repeat(9)}`; el.querySelector('.ab').firstChild.style.fontSize = r.width / 10 + 'px';
+  el.querySelectorAll('i').forEach((q, i) => { q.style.cssText = `left:${(i * 37 % 100)}%;animation-delay:${wait0 + i * 70}ms`; }); $('fx').append(el); setTimeout(() => el.remove(), wait0 + 1300);
+}
+const say = (id, text, delay) => setTimeout(() => { const e = plateEl(id); if (V && V.g && e) bubble(e, text); }, delay);
+
+// السحب: ورقة من يدك على لاعب أو مكان ثاني في يدك، وورقة محاكمة تغير مكانها
+let hold = null, dragged = false;
+const sign = () => me().trials.map(t => t.role + t.up).join();
+document.addEventListener('pointerdown', e => {
+  dragged = false; if (hold || e.button || !V || !V.g) return;
+  const el = e.target.closest('.card'); const ly = !el && e.target.closest('#look [data-lay]'); if (ly) return void (hold = { el: ly, pull: 'look', i: +ly.dataset.lay, x: e.clientX, y: e.clientY, id: e.pointerId });
+  if (looking()) return; const dk = !el && e.target.closest('#deckp[data-draw]'), pk = !el && e.target.closest('#ctC .tc');
+  if (dk || pk) return void (hold = { el: dk || pk, pull: dk ? 'deck' : 'pick', i: pk ? +pk.dataset.choose : 0, x: e.clientX, y: e.clientY, id: e.pointerId });
+  const t = !el && me().alive && e.target.closest('.seat.mine .trs .slot'); if (!el && !t) return;
+  hold = { el: el || t, t: !!t, play: el && el.getAttribute('aria-disabled') !== 'true', x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+document.addEventListener('pointermove', e => {
+  if (!hold || e.pointerId !== hold.id) return;
+  if (!hold.g) {
+    if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) < 9) return;
+    if (!hold.el.isConnected) return void (hold = null); // الطاولة ترسمت من جديد قبل يبدأ السحب
+    if (hold.t && !G().canArrange) { hold = null; dragged = true; return toast('تقدر تحرك أوراقك في دورك بس'); }
+    let html;
+    if (hold.pull) {
+      const lk = hold.pull === 'look', tp = lk ? me() : hold.pull === 'pick' && pl(want().trial), t = tp && tp.trials[hold.i], src = hold.pull === 'deck' ? hold.el.querySelector('.face') : hold.el; hold.w = src.offsetWidth; html = hold.pull === 'deck' ? BACK : lk || known(tp, t) ? verdict(t.role, 'big') : TBACK;
+    } else if (hold.t) { hold.from = hold.to = +hold.el.dataset.i; hold.sig = sign(); hold.els = [...hold.el.parentNode.children]; hold.rs = hold.els.map(x => x.getBoundingClientRect()); hold.w = hold.el.firstChild.offsetWidth * 1.12; { const t = me().trials[hold.from]; html = known(me(), t) ? verdict(t.role) : TBACK; } }
+    else { const c = G().hand.find(x => x.id === +hold.el.dataset.card); if (!c) return void (hold = null); if (hold.play) { sel = { c }; table(); } hold.c = c; hold.w = hold.el.offsetWidth; html = face(c.k, 'big'); }
+    dragged = true; snd(.08, 3000, .12);
+    if (hold.pull === 'pick' && D3) { hold.g = document.createElement('i'); hold.c3 = 1; Scene.cardDrag({ i: hold.i, x: e.clientX, y: e.clientY }); return; }
+    const g = hold.g = document.createElement('div'); g.className = 'ghost'; g.innerHTML = html; g.firstChild.style.fontSize = hold.w / 10 + 'px'; $('fx').append(g); if (hold.pull !== 'deck') hold.el.classList.add('held'); hold.px = e.clientX; hold.tilt = 0;
+  }
+  if (hold.c3) return Scene.cardDrag({ i: hold.i, x: e.clientX, y: e.clientY });
+  hold.tilt = hold.tilt * .8 + Math.max(-16, Math.min(16, e.clientX - hold.px)) * .4; hold.px = e.clientX;
+  hold.g.style.transform = `translate(${e.clientX - hold.w / 2}px,${e.clientY - hold.w * .8}px) rotate(${hold.tilt}deg)`;
+  if (hold.pull) return;
+  if (hold.t) { // افسح مكان للورقة بين أخواتها
+    const { rs, from } = hold; let to = 0, best = 1e9; rs.forEach((r, i) => { const q = Math.abs(r.left + r.width / 2 - e.clientX); if (q < best) { best = q; to = i; } }); hold.to = to;
+    hold.els.forEach((x, i) => { const j = i > from && i <= to ? i - 1 : i < from && i >= to ? i + 1 : i; x.style.transform = j === i ? '' : `translateX(${rs[j].left - rs[i].left}px)`; });
+    return;
+  }
+  const s = over(e); document.querySelectorAll('.seat.over').forEach(x => x !== s && x.classList.remove('over')); if (s && s.classList.contains('can')) s.classList.add('over');
+});
+const over = e => { const x = document.elementFromPoint(e.clientX, e.clientY); const n = x && x.closest('.np'); return n ? seatEl(n.dataset.p) : x && x.closest('.seat'); };
+function drop(e, cancel) {
+  if (!hold || e.pointerId !== hold.id) return; const h = hold; hold = null; if (!h.g) return;
+  const r = box(h.g.firstChild); h.g.remove(); h.el.classList.remove('held');
+  if (h.c3) Scene.cardDrag(null);
+  if (!V || !V.g) return;
+  if (h.pull) {
+    if (!cancel && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 55) {
+      if (h.pull === 'look') { const x = document.elementFromPoint(e.clientX, e.clientY), s = x && x.closest('[data-ls]'); return lay(h.i, s ? +s.dataset.ls : undefined); }
+      if (h.pull === 'deck') { drawFrom = r; return void send({ t: 'draw' }).then(ok => { if (!ok) drawFrom = null; }); }
+      if (G().phase === 'consp') return void grab(h.i);
+      pickAt = h.i; return void send({ t: 'pick', i: h.i });
+    }
+    return table();
+  }
+  if (h.t) {
+    h.els.forEach(x => (x.style.transform = '')); snd(.08, 1400, .24);
+    if (!cancel && h.to !== h.from && h.sig === sign()) return void send({ t: 'order', from: h.from, to: h.to }).then(() => V && V.g && table());
+    return table();
+  }
+  const s = cancel ? null : over(e), p = s && pl(s.dataset.p), top = box($('hand'));
+  if (p && sel && can(p)) { lastFrom = r; return void choose(p); }
+  if (p && sel) toast('ما ينفع على هاللاعب');
+  if (!cancel && !p && top && e.clientY > top.top - 30) { // رتّب يدك
+    const rest = inHand().filter(c => c.id !== h.c.id), i = rest.filter(c => { const q = H.get(c.id); return top.left + top.width / 2 + parseFloat(q.style.getPropertyValue('--x')) > e.clientX; }).length;
+    ord = rest.map(c => c.id); ord.splice(i, 0, h.c.id);
+  }
+  const c = h.c; sel = null; table(); if (H.has(c.id) && !calm) fly(face(c.k, 'big'), [r, mid(box(h.el), h.w)], { time: 260, spin: 0, hide: h.el });
+}
+document.addEventListener('pointerup', e => drop(e)); document.addEventListener('pointercancel', e => drop(e, true));
+
+function intro() { // بداية كل مباراة: وش دورك ووش هدفك
+  const g = G(), m = me(), id = V.code + g.players.map(p => p.char).join('') + g.log[0].i + g.players[0].name; if (g.phase !== 'dawn' || mem.get('intro') === id) return; mem.set('intro', id);
+  $('askIn').innerHTML = `<div style="display:flex;gap:18px;align-items:center"><div class="folkc">${Art.portrait(m.char)}</div><div><h2>أنت ${m.traitor ? 'خائن' : 'مسالم'}</h2><p>${m.traitor ? 'هدفك: يموت كل المسالمين قبل تنكشف كل أوراق "خائن". بتتعرف على ربعك إذا فتحتوا عيونكم.' : 'هدفك: تنكشف كل أوراق "خائن" قبل يموت المسالمين.'}</p></div></div>
+   <p><b>شخصيتك ${char(m.char).n}:</b> ${char(m.char).d}</p>${g.isElder ? '<p><b>ومعك ورقة الشايب:</b> كل ليلة تحمي لاعب غيرك.</p>' : ''}
+   <ul>${V.opt.secs ? `<li>وقت كل دور: ${ar(V.opt.secs)} ثانية. إذا خلص وأنت ما لعبت، تنسحب لك ورقتين.</li>` : ''}<li>في دورك: يا تسحب ورقتين، يا تلعب ${V.opt.one ? 'ورقة وحدة' : 'ورقة أو أكثر'}.</li><li>عشان تلعب ورقة، اسحبها بإصبعك وحطها على اللاعب. أو اضغط عليها وبعدها على اللاعب.</li><li>الحين بتشوف أوراق محاكمتك وتحطها على الطاولة مقلوبة. احفظ أماكنها، ما بتشوفها مرة ثانية.</li><li>في دورك تقدر تحرك أوراق محاكمتك وتغير أماكنها، والكل يشوف إنك حركتها.</li><li>إذا حطيت الاتهام السابع على لاعب، أنت تختار أي ورقة تنكشف له.</li></ul><button data-close autofocus>عطني أوراقي</button>`;
+  if (!$('ask').open) $('ask').showModal();
+}
+addEventListener('resize', () => { if (V && V.g) table(); });
+$('chatBtn').onclick = () => { const o = $('side').classList.toggle('open'); $('chatBtn').textContent = o ? 'ارجع للطاولة' : 'السوالف'; unread = 0; $('feed').scrollTop = 1e6; };
+let unread = 0;
+let seenL = 0, seenC = 0, items = [], feedKey = '';
+function feed() {
+  const g = G(), f = $('feed'), key = V.code + g.players.map(p => p.char).join();
+  if (key !== feedKey) { feedKey = key; seenL = seenC = unread = 0; f.textContent = ''; }
+  const low = f.scrollHeight - f.scrollTop - f.clientHeight < 60; let add = '';
+  for (const l of g.log) if (l.i > seenL) { seenL = l.i; add += `<p class="l ${l.k}">${esc(l.t)}</p>`; }
+  for (const c of V.chat) if (c.i > seenC) { seenC = c.i; if (c.ch === 'tra' && me().alive && g.phase !== 'end') continue; if (c.by !== V.me && !$('side').classList.contains('open')) $('chatBtn').textContent = `السوالف (${ar(++unread)})`; add += `<p class="c ${c.ch}"><b>${esc(c.name)}${c.ch === 'last' ? ' (آخر كلماته)' : ''}:</b> ${esc(c.text)}</p>`; }
+  if (add) { f.insertAdjacentHTML('beforeend', add); while (f.children.length > 200) f.firstChild.remove(); if (low) f.scrollTop = f.scrollHeight; }
+}
+let busy = false, next = null;
+async function render(v) {
+  next = v; if (busy) return; busy = true;
+  try {
+    while (next) {
+      const now = next, n0 = net; next = null; const fresh = !V || !V.g || !now.g, evs = now.g ? now.g.fx.filter(e => e.i > seenFx) : [];
+      const died = !fresh ? now.g.players.filter(p => !p.alive && V.g.players.some(q => q.id === p.id && q.alive)).map(p => p.id) : [];
+      seenFx = now.g && now.g.fx.length ? now.g.fx[now.g.fx.length - 1].i : now.g && !fresh ? seenFx : 0;
+      if (!fresh) {
+        const nm = id => esc(now.g.players.find(p => p.id === id).name), flips = evs.filter(e => e.t === 'flip');
+        for (const e of evs) if (e.t === 'black') {
+          const ask = now.g.ask, f = evs.find(x => x.t === 'flip' && x.by === e.by), cat = e.k !== 'consp' ? null : now.g.phase === 'reveal' && ask && ask.then === 'consp' ? ask.target : f ? f.to : null, I = e.by === V.me, U = cat === V.me;
+          await stage(e.k === 'night' ? 'حلّ الليل' : 'مؤامرة!', [[BACK, face(e.k, 'big'), I ? 'أنت سحبتها' : `سحبها ${nm(e.by)}`], ...(cat ? [[BACK, face('cat', 'big'), U ? 'القطة عندك' : `القطة عند ${nm(cat)}`]] : [])],
+            e.k === 'night' ? '' : cat ? `اللي يسحب المؤامرة هو اللي يكشف ورقة من صاحب القطة. يعني ${I ? 'أنت تكشف' : `${nm(e.by)} يكشف`} ورقة من ${U ? 'عندك' : nm(cat)}، وبعدها كل واحد يسحب من اللي على يساره.` : 'كل واحد يسحب ورقة محاكمة من اللي على يساره.');
+        }
+        for (const e of flips) if (e.by && net === n0 && net) await expose(e);
+        const who = id => now.g.players.find(p => p.id === id), hit = evs.find(e => e.t === 'raid'), tied = id => (V.g.players.find(p => p.id === id) || { front: [] }).front.some(c => c.k === 'link'), killer = id => { const f = flips.find(e => e.to === id && e.by && e.by !== id) || evs.find(e => e.t === 'exec' && e.to === id); return f && f.by; }, mates = (id, by) => tied(id) ? died.filter(x => x !== id && x !== by && tied(x) && !killer(x)) : [], done = new Set();
+        if (hit && net === n0 && net) { const m = hit.k === 'one' ? mates(hit.to) : []; if (hit.k === 'one') [hit.to, ...m].forEach(x => done.add(x)); await raid(hit, who(hit.to), m.map(who)); }
+        const self = flips.filter(e => !e.by); if (self.length) await stage('انكشفت ورقة', self.map(e => [TBACK, verdict(e.role, 'big'), nm(e.to) + (e.by && e.by !== e.to ? `<small>اختارها ${nm(e.by)}</small>` : '')]));
+        for (const id of died) if (net === n0 && net) {
+          if (done.has(id)) continue; const by = killer(id) || died.filter(x => x !== id && killer(x) && tied(x) && tied(id)).map(x => killer(x) === id ? null : 'later')[0];
+          if (by === 'later') continue; const L = by ? [id, ...mates(id, by)] : [id]; L.forEach(x => done.add(x)); if (by) await shoot(who(by), L.map(who)); else await collapse(who(id)); Scene.ok && L.forEach(Scene.gone);
+        }
+        if (net !== n0 || !net) continue; // طلع من اللعبة وقت العرض
+      }
+      const ms = commit(now, fresh ? null : evs); if (ms) await wait(ms); if (holdC) { holdC = false; if (V && V.g) court(); } // خل الحركة تخلص قبل اللي بعدها
+      if (evs.some(e => e.t === 'swap') && V && V.g && V.g.got && me().alive) await keep(V.g.got);
+    }
+  } finally { busy = false; }
+}
+let handWas = [];
+function commit(v, evs) {
+  handWas = [...H.values()].map(el => ({ k: evs && V && V.g ? CARDS_OF(el) : '', r: box(el) }));
+  const old = V, at = new Map(); if (evs) document.querySelectorAll('.seat [data-c]').forEach(e => at.set(e.dataset.c, { r: box(e.firstChild), k: e.dataset.k, p: e.closest('.seat').dataset.p }));
+  V = v; if (evs && evs.some(e => e.t === 'swap') && v.g && v.g.got && me().alive) keeping = true;
+  if (!evs) { H.forEach(e => e.remove()); H.clear(); ord = []; }
+  if (!v.g) { wasTra = null; phaseKey = ''; sel = null; $('lobErr').textContent = ''; show('lobby'); return lobby(); }
+  show('game'); const g = v.g, m = me();
+  until = (v.at || Date.now()) + g.left; const key = g.phase + g.step + g.turn + g.log[0].i + (g.phase === 'play' ? '' : g.nights);
+  if (key !== phaseKey) { phaseKey = key; span = Math.max(1, g.left); } span = Math.max(span, g.left);
+  if (wasTra === false && m.traitor && m.alive) toast('جتك ورقة خائن! صرت معهم، وتتعرف عليهم بالليل', true);
+  wasTra = m.traitor; holdC = !calm && !!evs && (evs.some(e => e.t === 'play' || e.t === 'draw') || !!old.g && old.g.players.some(p => p.alive && !pl(p.id).alive)); table();
+  if (D3 && old && old.g && old.g.phase === 'consp') { // كل واحد خلص اختياره يمد يده لورق اللي على يساره
+    Scene.sync(); const live = old.g.players.filter(p => p.alive), rest = g.phase === 'consp' ? g.wait : []; old.g.wait.filter(x => x !== V.me && !rest.includes(x)).forEach((x, k) => { const from = live[(live.findIndex(p => p.id === x) + 1) % live.length].id, r = from === V.me ? null : Scene.hand(from); Scene.act(x, r ? r.left : innerWidth / 2, r ? r.top + 30 : innerHeight * .75, 'draw', k * 160, 1150); Scene.toss(from, x, k * 160 + 150); }); }
+  const ms = evs && moves(old, evs, at); devDraw(); intro(); if (holdC && !ms) { holdC = false; court(); } return ms || 0;
+}
+let beat = 0;
+setInterval(() => {
+  if (!V || !V.g) return; const g = V.g, off = !V.opt.secs || g.phase === 'end' || ['close', 'shut', 'out'].includes(g.step), ms = Math.max(0, until - Date.now()), n = Math.min(Math.ceil(ms / 1000), g.phase === 'play' ? V.opt.secs : 99), low = !off && n <= 10;
+  const t = $('time'); t.hidden = off; t.style.transform = `scaleX(${Math.min(1, ms / span)})`; t.className = low ? 'low' : '';
+  document.querySelectorAll('.clk').forEach(c => { const x = off ? '' : ar(n); if (c.textContent !== x) c.textContent = x; c.classList.toggle('low', low); });
+  if (low && n <= 5 && n !== beat && (g.my || g.canGuard)) snd(.04, 1900, .35); beat = n;
+}, 250);
+
+function info(p) {
+  const c = char(p.char);
+  $('askIn').innerHTML = `<div style="display:flex;gap:18px;align-items:center"><div class="folkc">${Art.portrait(p.char)}</div><div><h2>${esc(p.name)}</h2><p><b>${c.n}:</b> ${c.d}</p><p>عليه ${ar(p.points)} من ${ar(p.need)} اتهامات، وفي يده ${ar(p.hand)} ورق.</p></div></div>${p.cards && p.id !== V.me ? `<h3>في يده</h3><div class="show">${p.cards.map(x => face(x.k, 'big')).join('') || 'ما معه ورق'}</div>${p.front.length ? '<h3>قدامه</h3>' : ''}` : ''}${p.front.length ? `<div class="show">${p.front.map(x => face(x.k, 'big')).join('')}</div>` : ''}<button data-close>إغلاق</button>`;
+  $('ask').showModal();
+}
+async function choose(p) {
+  if (!can(p)) return toast('ما ينفع على هاللاعب');
+  const c = sel.c;
+  if (twoStep(c.k)) { if (!sel.to) { sel.to = p.id; return table(); } const a = { t: 'play', card: c.id, to: sel.to, to2: p.id }; lastFrom = null; aim(c); sel = null; return send(a); }
+  if (c.k === 'pardon' && blues(p).length > 1) {
+    $('askIn').innerHTML = `<h2>أي ورقة تحرق؟</h2><div class="show">${blues(p).map(b => `<button class="bare" data-burn="${b.id}">${face(b.k, 'big')}</button>`).join('')}</div>`;
+    $('askIn').onclick = e => { const b = e.target.closest('[data-burn]'); if (!b) return; $('askIn').onclick = null; $('ask').close(); aim(c); sel = null; send({ t: 'play', card: c.id, to: p.id, cid: +b.dataset.burn }); };
+    return $('ask').showModal();
+  }
+  aim(c); sel = null; send({ t: 'play', card: c.id, to: p.id });
+}
+const aim = c => { if (!lastFrom) lastFrom = box(H.get(c.id) && H.get(c.id).firstChild); };
+const mute = () => { $('mute').textContent = $('mute2').textContent = quiet ? 'شغّل الصوت' : 'كتم'; }; mute();
+function guide(tab) {
+  tab = tab || 'law'; for (const t of ['law', 'deckTab', 'folkTab']) { $(t).hidden = t !== tab; $('rules').querySelector(`[data-tab="${t}"]`).setAttribute('aria-pressed', t === tab); }
+  if (!$('rules').open) $('rules').showModal(); $('rules').scrollTop = 0;
+}
+// ---------- وضع المطوّر: زر "تجربة" أو F2 ----------
+function devDraw() {
+  const ok = net && !net.online && V && V.g; $('devB').hidden = !net || net.online;
+  $('devP').hidden = !(ok && dev.on && !dev.open); $('dev').hidden = !(ok && dev.on && dev.open); if ($('dev').hidden) return;
+  const was2 = $('devWho2') ? $('devWho2').value : (G().players.find(p => p.id !== V.me && p.alive) || {}).id, was = $('devWho') ? $('devWho').value : V.me, wasK = $('devK') ? $('devK').value : 'acc', on = k => `data-flag="${k}" aria-pressed="${dev[k]}"`;
+  put($('dev'), `<h3>وضع المطوّر <span><button data-dev="hide">تصغير</button> <button data-dev="off">إيقاف</button></span></h3>
+   <div class="g"><button ${on('peek')}>كشف كل الأوراق</button><button ${on('stop')}>إيقاف الوقت والبوتات</button><button ${on('fast')}>تسريع ٦ مرات</button><button ${on('auto')}>البوت يلعب عني</button></div>
+   <div class="g"><button data-dev="skip">تخطّ المرحلة</button><button data-dev="night">ابدأ الليل</button><button data-dev="consp" style="grid-column:1/-1">ابدأ المؤامرة</button></div>
+   <label>اللاعب الأول<select id="devWho">${G().players.map(p => `<option value="${p.id}">${esc(p.name)}${p.id === V.me ? ' (أنت)' : ''}${p.alive ? '' : ' - ميت'}</option>`).join('')}</select></label>
+   <label>اللاعب الثاني<select id="devWho2">${G().players.map(p => `<option value="${p.id}">${esc(p.name)}${p.id === V.me ? ' (أنت)' : ''}${p.alive ? '' : ' - ميت'}</option>`).join('')}</select></label>
+   <div class="g"><button data-dev="slay">الأول يقتل الثاني</button><button data-dev="link">اربط الأول بالثاني</button></div>
+   <p>اللي تحت يصير على اللاعب الأول:</p>
+   <div class="g t"><button data-dev="role" data-v="inn">خله مسالم</button><button data-dev="role" data-v="tra">خله خائن</button><button data-dev="role" data-v="eld">خله الشايب</button></div>
+   <div class="g"><button data-dev="acc">ناقصه تهمة وحدة</button><button data-dev="kill">موّته</button><button data-dev="turn">خل الدور عليه</button><button data-dev="be">العب مكانه</button></div>
+   <label>ورقة ليده<select id="devK">${Object.keys(CARDS).filter(k => CARDS[k].c !== 'black').map(k => `<option value="${k}">${CARDS[k].n}</option>`).join('')}</select></label><div class="g"><button data-dev="card">أعطها الأول</button><button data-dev="use">الأول يلعبها على الثاني</button></div>`);
+  $('devWho').value = was; if (!$('devWho').value) $('devWho').value = V.me; $('devWho2').value = was2; $('devK').value = wasK;
+}
+function devClick(b) {
+  const d = b.dataset;
+  if (d.flag) { dev[d.flag] = !dev[d.flag]; if (d.flag === 'auto') devDo({ t: 'auto', on: dev.auto }); else if (d.flag === 'peek') net.draw(); return devDraw(); }
+  if (d.dev === 'hide') { dev.open = false; return devDraw(); }
+  if (d.dev === 'off') { if (dev.auto) devDo({ t: 'auto', on: false }); Object.assign(dev, { on: false, open: false, peek: false, stop: false, fast: false, auto: false }); net.draw(); return devDraw(); }
+  const to = $('devWho').value; if (d.dev === 'slay' || d.dev === 'link') return devDo({ t: d.dev, by: to, to: $('devWho2').value });
+  if (d.dev === 'use') return devDo({ t: 'use', by: to, to: $('devWho2').value, k: $('devK').value });
+  devDo({ t: d.dev, to: ['skip', 'night', 'consp'].includes(d.dev) ? undefined : to, role: d.v, k: $('devK').value });
+}
+function devDo(a) { try { net.dev(a); } catch (e) { if (!e.rule) throw e; toast(e.message); } }
+const devOpen = () => { if (!net || net.online || !V || !V.g) return; dev.open = !(dev.on && dev.open); dev.on = true; devDraw(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !hold && V && V.g) { sel = null; return table(); } if (e.key === 'F2') { e.preventDefault(); devOpen(); } });
+document.addEventListener('pointerdown', () => { if (!quiet) Drone.set(true); }, { once: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Drone.set(false); else if (!quiet) Drone.set(true); });
+let leaveArm = 0;
+document.addEventListener('click', e => {
+  if (dragged) { dragged = false; return; }
+  const mat = e.target.closest('.seat'), b = e.target.closest('button') || mat && (mat.querySelector('.who') || plateEl(mat.dataset.p)); if (!b || b.disabled) return; const d = b.dataset;
+  if ('rules' in d) return guide(d.rules);
+  if (d.tab) return guide(d.tab);
+  if (b.id === 'mute') { quiet = !quiet; mem.set('quiet', quiet); mute(); Drone.set(!quiet); return snd(); }
+  if ('close' in d) return b.closest('dialog').close();
+  if ('leave' in d) {
+    if (V && V.g && V.g.phase !== 'end' && Date.now() - leaveArm > 3000) { leaveArm = Date.now(); return toast(net.online ? 'اضغط مرة ثانية عشان تطلع. بوت بيكمل عنك' : 'اضغط مرة ثانية عشان تطلع'); }
+    if (net.online) { send({ t: 'leave' }); mem.set('online', null); }
+    return home();
+  }
+  if (!V || !V.g) return;
+  if (b.id === 'devB' || b.id === 'devP') return devOpen();
+  if (d.flag || d.dev) return devClick(b);
+  if (d.kill) { snd(.08, 2400, .2); if (G().eyes === 'blue') { shield = d.kill; return table(); } return send({ t: 'vote', to: d.kill }); }
+  if (d.seat) { const p = pl(d.seat), w = want().seat; return w === 'sel' ? choose(p) : w && okSeat(p, w) ? send({ t: w, to: p.id }) : info(p); }
+  if (d.card) {
+    const c = G().hand.find(x => x.id === +d.card);
+    if (b.getAttribute('aria-disabled') === 'true') return toast(G().my ? 'ما تقدر تلعبها الحين' : 'مو دورك');
+    sel = sel && sel.c.id === c.id ? null : { c }; return table();
+  }
+  if (d.lay) return lay(+d.lay);
+  if (d.un) { laid[+d.un] = null; snd(.08, 2400, .2); return table(); }
+  if ('layall' in d) { me().trials.forEach((_, i) => { if (!laid.includes(i)) laid[laid.indexOf(null)] = i; }); snd(.2, 1300, .3); return table(); }
+  if ('ready' in d) return send({ t: 'ready', order: laid });
+  if ('cancel' in d) { sel = null; return table(); }
+  if ('draw' in d) return send({ t: 'draw' });
+  if ('end' in d) return send({ t: 'end' });
+  if ('again' in d) return send({ t: 'again' });
+  if (d.choose && G().phase === 'consp') { snd(.09, 2800, .25); return grab(+d.choose); }
+  if (d.choose) { pickAt = pickAt === +d.choose && want().trial === V.me ? null : +d.choose; snd(.07, 3000, .16); return table(); }
+  if (d.pick) return send({ t: 'pick', i: +d.pick });
+});
+$('chat').onsubmit = async e => { e.preventDefault(); const t = $('msg').value.trim(); if (t && await send({ t: 'say', text: t })) $('msg').value = ''; };
+
+$('deckTab').innerHTML = [['red', 'الحمراء: اتهامات', 'تبقى قدام اللاعب لين توصل سبعة.'], ['green', 'الخضراء: تأثير لحظي', 'بعد ما تنلعب تنحرق.'], ['blue', 'الزرقاء: تأثير دائم', 'تبقى قدام اللاعب لين يموت أو تنشال.'], ['black', 'السوداء', 'تنلعب أول ما تنسحب.']].map(([c, t, d]) => `<h3>${t}</h3><p>${d}</p><div class="cards">${Object.keys(CARDS).filter(k => CARDS[k].c === c).map(k => `<div>${face(k, 'big')}<p><b>${CARDS[k].n}</b>${CARDS[k].d}</p></div>`).join('')}</div>`).join('');
+$('folkTab').innerHTML = `<p>كل لاعب تجيه شخصية عشوائية مكشوفة للكل، وقدرتها تبقى معه طول اللعبة.</p><div class="cards">${CHARS.map(c => `<div><div class="folkc">${Art.portrait(c.k)}</div><p><b>${c.n}</b>${c.d}</p></div>`).join('')}</div>`;
+
+// ---------- الإقلاع ----------
+home();
+(async () => {
+  try { online = (await post('/api/ping')).online === true; } catch {}
+  $('onBox').hidden = !online; $('offBox').hidden = online;
+  if (!online) return;
+  const h = location.hash.slice(1).toUpperCase(), s = mem.get('online');
+  const inv = /^[A-Z0-9]{5}$/.test(h); if (inv) $('code').value = h;
+  if (s && s.code && (!h || h === s.code)) return goOnline(s);
+  if (inv) { menu('on'); $('name').value ? $('join').focus() : $('name').focus(); toast('اكتب اسمك واضغط ادخل'); } // جاي من رابط دعوة
+})();
+}
+</script>
+</body>
+</html>
